@@ -3167,48 +3167,12 @@ function bindUI() {
   });
 
     /* ★ GLOBAL SEARCH LOGIC */
-   /* ★ GLOBAL SEARCH LOGIC + UP/DOWN NAVIGATION */
+   /* ★ GLOBAL SEARCH LOGIC + INSTANT TYPE-TO-SEARCH */
   const searchInput = $('#global-search');
   const dropdown = $('#search-dropdown');
-  let activeDropdownIndex = -1; // ★ Սլաքների ինդեքս
+  let activeDropdownIndex = -1;
 
-  // ★ Ֆունկցիա ակտիվ տողը գունավորելու համար
-  function updateActiveItem() {
-    const items = dropdown.querySelectorAll('.search-item[data-sym]');
-    items.forEach(el => el.classList.remove('active'));
-    if (items[activeDropdownIndex]) {
-      items[activeDropdownIndex].classList.add('active');
-      items[activeDropdownIndex].scrollIntoView({ block: 'nearest' });
-    }
-  }
-
-  // ★ Ստեղնաշարի կառավարում
-  searchInput.addEventListener('keydown', (e) => {
-    const items = dropdown.querySelectorAll('.search-item[data-sym]');
-    if (!dropdown.classList.contains('open') || items.length === 0) return;
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      activeDropdownIndex++;
-      if (activeDropdownIndex >= items.length) activeDropdownIndex = 0;
-      updateActiveItem();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      activeDropdownIndex--;
-      if (activeDropdownIndex < 0) activeDropdownIndex = items.length - 1;
-      updateActiveItem();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (activeDropdownIndex >= 0 && items[activeDropdownIndex]) {
-        items[activeDropdownIndex].click(); // Սեղմում է ընտրվածին
-      } else {
-        items[0].click(); // Եթե սլաքով չի ընտրված, սեղմում է առաջինին
-      }
-    } else if (e.key === 'Escape') {
-      dropdown.classList.remove('open');
-    }
-  });
-
+  // 1. Անմիջապես էջը բացվելուն պես քաշում ենք Binance-ի ֆյուչերսները
   async function loadAllTickers() {
     if (STATE.allTickers.length > 0) return;
     try {
@@ -3221,18 +3185,32 @@ function bindUI() {
       console.warn('Tickers load failed', e);
     }
   }
+  loadAllTickers(); // Անմիջապես մեկնարկին բեռնել
 
-  searchInput.addEventListener('focus', loadAllTickers);
+  function updateActiveItem() {
+    const items = dropdown.querySelectorAll('.search-item[data-sym]');
+    items.forEach(el => el.classList.remove('active'));
+    if (items[activeDropdownIndex]) {
+      items[activeDropdownIndex].classList.add('active');
+      items[activeDropdownIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }
 
-  searchInput.addEventListener('input', (e) => {
-    activeDropdownIndex = -1; // ★ Զրոյացնում ենք ինդեքսը նոր որոնման ժամանակ
-    const q = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // 2. Ուղիղ որոնման ֆունկցիա (անկախ նրանից քլիք եղել է, թե ստեղնաշարից է գրվել)
+  async function doSearch(q) {
+    q = String(q || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    activeDropdownIndex = -1;
     if (!q) { dropdown.classList.remove('open'); return; }
+
+    if (STATE.allTickers.length === 0) {
+      await loadAllTickers();
+    }
     if (STATE.allTickers.length === 0) return;
 
-    const matches = STATE.allTickers
-      .filter(t => t.symbol.includes(q))
-      .slice(0, 10);
+    // Սկզբում գտնում ենք տվյալ տառով սկսվողները (B -> BTC, BNB...), հետո մնացածը
+    const starts = STATE.allTickers.filter(t => t.symbol.startsWith(q));
+    const incs   = STATE.allTickers.filter(t => !t.symbol.startsWith(q) && t.symbol.includes(q));
+    const matches = [...starts, ...incs].slice(0, 10);
 
     if (matches.length === 0) {
       dropdown.innerHTML = `<div class="search-item" style="color:var(--muted);cursor:default;justify-content:center;">No results</div>`;
@@ -3254,19 +3232,54 @@ function bindUI() {
       }).join('');
     }
     dropdown.classList.add('open');
+  }
+
+  searchInput.addEventListener('focus', () => {
+    loadAllTickers();
+    if (searchInput.value.trim()) doSearch(searchInput.value.trim());
   });
 
-    dropdown.addEventListener('click', (e) => {
+  searchInput.addEventListener('input', (e) => {
+    doSearch(e.target.value);
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    const items = dropdown.querySelectorAll('.search-item[data-sym]');
+    if (!dropdown.classList.contains('open') || items.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeDropdownIndex++;
+      if (activeDropdownIndex >= items.length) activeDropdownIndex = 0;
+      updateActiveItem();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeDropdownIndex--;
+      if (activeDropdownIndex < 0) activeDropdownIndex = items.length - 1;
+      updateActiveItem();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeDropdownIndex >= 0 && items[activeDropdownIndex]) {
+        items[activeDropdownIndex].click();
+      } else {
+        items[0].click();
+      }
+    } else if (e.key === 'Escape') {
+      dropdown.classList.remove('open');
+      searchInput.blur();
+    }
+  });
+
+  dropdown.addEventListener('click', (e) => {
     const item = e.target.closest('.search-item');
     if (!item || !item.dataset.sym) return;
     const sym = item.dataset.sym;
     
-    // ★ Վերցնում ենք ակտիվ Preset-ը (Mega, Alt, թե Meme)
     const activePresetBtn = document.querySelector('.pchip.on');
     const preset = activePresetBtn ? activePresetBtn.dataset.preset : 'alt';
 
     if (!STATE.coins.find(c => c.sym === sym)) {
-      addCoin(sym, preset); // ★ Փոխանցում ենք Preset-ը
+      addCoin(sym, preset);
     } else {
       toast(`Already in list: ${sym.replace('USDT','')}`, 'warn');
     }
@@ -3274,6 +3287,26 @@ function bindUI() {
     searchInput.value = '';
     dropdown.classList.remove('open');
     activeDropdownIndex = -1;
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-container')) {
+      dropdown.classList.remove('open');
+    }
+  });
+
+  // 3. ★ GLOBAL KEYBOARD TYPE-TO-SEARCH (Առանց քլիք անելու՝ միանգամից բացում է dropdown-ը)
+  window.addEventListener('keydown', (e) => {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (/^[a-zA-Z0-9]$/.test(e.key)) {
+      e.preventDefault(); // Կանխում է տառի կրկնապատկումը
+      searchInput.focus();
+      searchInput.value = e.key.toUpperCase();
+      doSearch(searchInput.value); // Միանգամից ակտիվացնում է որոնումը
+    }
   });
 }
 
