@@ -7702,11 +7702,38 @@ async function sendSessionPing() {
     }
 }
 
-function ensureCorePreloaded() {
-    if (_isPopout || window._corePreloaded) return;
-    window._corePreloaded = true;
-    preloadIframe('https://t1prime.com/watchlist');
-    preloadIframe('https://t1prime.com/screener');
+function _bgMountCore() {
+    if (_isPopout || window._coreMounted) return;
+    window._coreMounted = true;
+    const body = document.getElementById('iframeBody');
+    const loader = document.getElementById('iframeLoader');
+    if (!body) return;
+    ['/watchlist', '/screener'].forEach(path => {
+        if (_iframeCache.has(path)) return;
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:absolute;inset:0;display:none;';
+        const iframe = document.createElement('iframe');
+        iframe.src = path;
+        iframe.allow = 'clipboard-write; clipboard-read';
+        iframe.style.cssText = 'width:100%;height:100%;border:none;background:var(--bg-deep);display:block;';
+        wrapper.appendChild(iframe);
+        body.appendChild(wrapper);
+        const entry = { wrapper, iframe, loaded: false };
+        _iframeCache.set(path, entry);
+        iframe.onload = () => {
+            entry.loaded = true;
+            if (window.currentWallet) {
+                try {
+                    iframe.contentWindow.postMessage({
+                        type: 'hub_init',
+                        wallet: window.currentWallet,
+                        accent: getComputedStyle(document.body).getPropertyValue('--accent').trim()
+                    }, '*');
+                } catch(e) {}
+            }
+            if (_activeIframeUrl === path && loader) loader.classList.add('hidden');
+        };
+    });
 }
 
 function applySessionResponse(data, restoreLayout) {
@@ -7726,7 +7753,7 @@ function applySessionResponse(data, restoreLayout) {
         clearInterval(_tickTimer);
         hideWallOverlay();
         updateTopbarBadge();
-        ensureCorePreloaded();
+        _bgMountCore();
         try {
             if (restoreLayout) restoreUserStateFromServer(data.userState);
             if (!wasPrime) renderGrid();
@@ -7742,7 +7769,7 @@ function applySessionResponse(data, restoreLayout) {
     if (data.phase === 'session') {
         hideWallOverlay();
         updateTopbarBadge();
-        ensureCorePreloaded();
+        _bgMountCore();
         startSessionLoops();
         try {
             if (restoreLayout) restoreUserStateFromServer(data.userState);
