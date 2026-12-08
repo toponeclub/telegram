@@ -1837,9 +1837,9 @@ async function fetchSparkline(symbol, el, change) {
     }
 }
 
-function updateScreenerRow(tr, t, index, prevPrices) {
+function updateScreenerRow(tr, t, index, prevPrices, flashQueue) {
     const rank = tr.querySelector('.c-rank');
-    if (rank) rank.textContent = index + 1;
+    if (rank && rank.textContent !== String(index + 1)) rank.textContent = index + 1;
 
     const priceEl = tr.querySelector('.c-price');
     const newText = '$' + fmtPrice(t.price);
@@ -1849,8 +1849,7 @@ function updateScreenerRow(tr, t, index, prevPrices) {
         if (oldPx != null && oldPx !== t.price) {
             const dir = t.price > oldPx ? 'flash-up' : 'flash-dn';
             priceEl.classList.remove('flash-up', 'flash-dn');
-            void priceEl.offsetWidth;
-            priceEl.classList.add(dir);
+            if (flashQueue) flashQueue.push([priceEl, dir]);
         }
     }
 
@@ -1906,41 +1905,63 @@ function patchScreener() {
     }
 
     const prevPrices = state._prevPrices;
+    const flashQueue = [];
     list.forEach((t, i) => {
         let tr = existing.get(t.symbol);
         if (!tr) { tr = createScreenerRow(t); existing.set(t.symbol, tr); }
-        updateScreenerRow(tr, t, i, prevPrices);
-        tbody.appendChild(tr);
+        updateScreenerRow(tr, t, i, prevPrices, flashQueue);
+        if (tbody.children[i] !== tr) tbody.insertBefore(tr, tbody.children[i] || null);
         prevPrices.set(t.symbol, t.price);
     });
 
-    [...tbody.children].forEach(tr => {
-        const sym = tr.dataset.sym;
-        const before = beforeTops.get(sym);
-        if (before == null) {
-            if (isInitial) { tr.style.opacity = '1'; }
-            else {
-                tr.style.opacity = '0';
-                requestAnimationFrame(() => {
-                    tr.style.transition = 'opacity 0.4s cubic-bezier(0.22,1,0.36,1)';
-                    tr.style.opacity = '1';
-                    setTimeout(() => { tr.style.transition = ''; tr.style.opacity = ''; }, 500);
-                });
-            }
-            return;
-        }
-        const after = tr.getBoundingClientRect().top;
-        const delta = before - after;
-        if (Math.abs(delta) < 1) return;
-        tr.style.transition = 'none';
-        tr.style.transform = `translateY(${delta}px)`;
-        void tr.offsetWidth;
+    if (flashQueue.length) {
         requestAnimationFrame(() => {
-            tr.style.transition = 'transform 0.42s cubic-bezier(0.22,1,0.36,1)';
-            tr.style.transform = '';
-            setTimeout(() => { tr.style.transition = ''; }, 460);
+            for (const [el, dir] of flashQueue) el.classList.add(dir);
         });
-    });
+    }
+
+    const rows = [...tbody.children];
+    const moved = [];
+    const entered = [];
+    for (const tr of rows) {
+        const before = beforeTops.get(tr.dataset.sym);
+        if (before == null) {
+            if (isInitial) tr.style.opacity = '1';
+            else entered.push(tr);
+            continue;
+        }
+        const delta = before - tr.getBoundingClientRect().top;
+        if (Math.abs(delta) >= 1) moved.push([tr, delta]);
+    }
+
+    if (entered.length) {
+        for (const tr of entered) tr.style.opacity = '0';
+        requestAnimationFrame(() => {
+            for (const tr of entered) {
+                tr.style.transition = 'opacity 0.4s cubic-bezier(0.22,1,0.36,1)';
+                tr.style.opacity = '1';
+            }
+            setTimeout(() => {
+                for (const tr of entered) { tr.style.transition = ''; tr.style.opacity = ''; }
+            }, 500);
+        });
+    }
+
+    /* FLIP միայն եթե <= 25 տող է տեղաշարժվել (tab-ից վերադառնալիս չի կախի) */
+    if (moved.length && moved.length <= 25) {
+        for (const [tr, delta] of moved) {
+            tr.style.transition = 'none';
+            tr.style.transform = `translateY(${delta}px)`;
+        }
+        void tbody.offsetHeight;
+        requestAnimationFrame(() => {
+            for (const [tr] of moved) tr.style.transition = 'transform 0.42s cubic-bezier(0.22,1,0.36,1)';
+            for (const [tr] of moved) tr.style.transform = '';
+            setTimeout(() => {
+                for (const [tr] of moved) tr.style.transition = '';
+            }, 460);
+        });
+    }
 
     if (wrap) wrap.scrollTop = scrollTop;
     const cnt = $('scr-count');
