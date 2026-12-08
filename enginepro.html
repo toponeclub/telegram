@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trading Engine</title>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
@@ -30,7 +30,96 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--t1);font-famil
 .tb-btn.del { margin-top: auto; color: var(--t3); }
 .tb-btn.del:hover { color: var(--dn); background: rgba(168,85,247,.15); border-color: rgba(168,85,247,.3); }
 
-#top{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg2);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none;flex-shrink:0;position:relative;z-index:100}
+#top{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg2);border-bottom:1px solid var(--bd);overflow:visible;scrollbar-width:none;flex-shrink:0;position:relative;z-index:100}
+
+/* Watchlist 1:1 Smart Search Engine Bar */
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,.5);
+  border: 1px solid var(--bd);
+  border-radius: 7px;
+  padding: 0 10px;
+  transition: var(--tr);
+  width: 130px;
+  flex-shrink: 0;
+  z-index: 1000;
+}
+.search-container:focus-within {
+  border-color: var(--ac);
+  box-shadow: 0 0 12px var(--acD);
+  width: 165px;
+}
+.search-container .ico {
+  color: var(--t3, #6b7280);
+  font-size: 11px;
+  margin-right: 6px;
+}
+.ci-search {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fff;
+  padding: 5px 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  outline: none;
+  text-transform: uppercase;
+  width: 100%;
+}
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 270px;
+  background: #11141b;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+  display: none;
+  z-index: 999999;
+  box-shadow: 0 20px 45px rgba(0,0,0,.95);
+  scrollbar-width: thin;
+}
+.search-dropdown.open { display: block; }
+.search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  transition: background .15s;
+  font-family: var(--mono);
+}
+.search-item:hover, .search-item.active {
+  background: rgba(0, 255, 213, 0.12) !important;
+  border-left: 2px solid var(--ac);
+}
+.search-item:last-child { border-bottom: none; }
+.search-item .sym-name {
+  font-weight: 800;
+  color: #fff;
+  font-size: 12px;
+}
+.search-item .sym-name span {
+  color: var(--t3, #6b7280);
+  font-size: 9px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+.search-item .sym-price {
+  font-size: 11px;
+  color: #e6e7ea;
+}
+.search-item .sym-chg {
+  font-size: 10px;
+  font-weight: 800;
+  margin-left: 8px;
+}
 #top::-webkit-scrollbar{display:none}
 .ci{background:rgba(0,0,0,.4);border:1px solid rgba(0,255,213,.2);color:#fff;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:700;font-family:var(--mono);text-transform:uppercase;width:82px;text-align:center;transition:var(--tr);flex-shrink:0}
 .ci:focus{outline:none;border-color:var(--ac);box-shadow:0 0 12px var(--acD)}
@@ -153,6 +242,23 @@ margin-bottom:2px;
 #cursor-lbl,#alert-lbl{position:absolute;display:none;align-items:center;background:rgba(13,16,23,.96);border-radius:4px;padding:3px 8px;font-family:var(--mono);font-size:10px;font-weight:700;color:#eaeaea;pointer-events:none;white-space:nowrap;transform:translateY(-50%);line-height:1.2;z-index:6;box-shadow:0 2px 14px rgba(0,0,0,.5)}
 #cursor-lbl{border:1px solid rgba(255,255,255,.15);min-width:52px;justify-content:center;padding:3px 9px}
 #alert-lbl{border:1px solid rgba(0,255,213,.5);z-index:7}
+
+/* TradingView Classic Cross (+) Accent գույնով */
+#chart-viewport { 
+  position:relative; width:100%; height:100%; flex:1; min-height:0; overflow:hidden; 
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 21 21'%3E%3Cpath d='M10.5 0v6M10.5 15v6M0 10.5h6M15 10.5h6' stroke='%2300ffd5' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, crosshair; 
+}
+#c-main canvas { 
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 21 21'%3E%3Cpath d='M10.5 0v6M10.5 15v6M0 10.5h6M15 10.5h6' stroke='%2300ffd5' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, crosshair !important; 
+}
+
+/* Թաքցնել TradingView-ի լոգոն */
+#tv-attr-logo, a#tv-attr-logo, a[href*="tradingview.com"] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
 
 #alert-lbl .tag{color:var(--ac);font-size:8px;letter-spacing:1px;font-weight:800;margin-right:6px}
 .pct.pos{color:var(--up)}.pct.neg{color:var(--dn)}.pct.zero{color:var(--t3)}
@@ -416,8 +522,12 @@ margin-right:6px;
 
 <div id="app">
 <header id="top">
-    <!-- 1. Ticker / Coin -->
-<input type="text" id="ci" class="ci" value="BTC" spellcheck="false" maxlength="14" autocomplete="off">
+    <!-- 1. Smart Ticker Search (Watchlist Replica) -->
+    <div class="search-container" id="eng-search-box">
+      <i class="fas fa-search ico"></i>
+      <input id="ci" class="ci-search" placeholder="COIN..." value="BTC" spellcheck="false" autocomplete="off">
+      <div id="search-dropdown" class="search-dropdown"></div>
+    </div>
     
     <!-- 2. Price & 24H -->
     <div class="hud" style="margin: 0 8px;">
@@ -457,20 +567,16 @@ margin-right:6px;
    
 
       <!-- Qo hin stack-i mejinutyuny sharunakvum e aysteghic... -->
-<div class="pnl main" id="p-main">
-<div class="pnl-body">
-<div class="lw" id="c-main"></div>
-<canvas id="vpc"></canvas>
-<div id="cursor-lbl"><span class="pct zero">0.00%</span></div>
-<div id="alert-labels"></div>
-<div id="mr"></div>
-<div id="mc"></div>
-<div id="ml"></div>
+<!-- Native Unified TV Chart Container -->
+<div id="chart-viewport" style="position:relative; width:100%; height:100%; flex:1; min-height:0; overflow:hidden;">
+  <div id="c-main" style="width:100%; height:100%;"></div>
+  <canvas id="vpc"></canvas>
+  <div id="cursor-lbl"><span class="pct zero">0.00%</span></div>
+  <div id="alert-labels"></div>
+  <div id="mr"></div>
+  <div id="mc"></div>
+  <div id="ml"></div>
 </div>
-</div>
-<!-- Physical vertical line — spans full height of #stack -->
-<div id="xh-line"></div>
-<div id="xh-label"></div>
       
       <!-- AVELACRAC KNOPKAN STACK-I VERJUM -->
       <button class="ctrl-toggle-btn" id="ctrl-toggle" title="Toggle Panel">
@@ -525,12 +631,14 @@ margin-right:6px;
 
 <div class="ddm" id="mi">
 <div class="ddh">Panels</div>
-<div class="ddi" data-panel="oi"><span><i class="fa-solid fa-chart-line"></i> Open Interest</span><i class="fa-solid fa-check chk"></i></div>
-<div class="ddi" data-panel="oid"><span><i class="fa-solid fa-right-left"></i> OI Delta</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="oi"><span><i class="fa-solid fa-chart-line"></i> Aggregated OI</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="oid"><span><i class="fa-solid fa-right-left"></i> Agg OI Delta</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="nl"><span><i class="fa-solid fa-arrow-trend-up" style="color:var(--up)"></i> Net Long</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="ns"><span><i class="fa-solid fa-arrow-trend-down" style="color:var(--dn)"></i> Net Short</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="ndc"><span><i class="fa-solid fa-chart-candlestick"></i> Net Delta Candles</span><i class="fa-solid fa-check chk"></i></div>
+<div class="ddi" data-panel="nd"><span><i class="fa-solid fa-chart-simple" style="color:var(--yel)"></i> Net Delta (Δ)</span><i class="fa-solid fa-check chk"></i></div>
 <div class="ddi" data-panel="bsd"><span><i class="fa-solid fa-layer-group"></i> B/S Delta</span><i class="fa-solid fa-check chk"></i></div>
-<!-- ★ ԱՎԵԼԱՑՐՈՒ ԱՅՍ ՏՈՂԸ ★ -->
 <div class="ddi" data-panel="pdelta"><span><i class="fa-solid fa-chart-column"></i> Price Delta</span><i class="fa-solid fa-check chk"></i></div>
-<!-- ★ ՎԵՐՋ ★ -->
 <div class="ddi" data-panel="lsr"><span><i class="fa-solid fa-scale-balanced"></i> L/S Ratio</span><i class="fa-solid fa-check chk"></i></div>
 <div class="ddi" data-panel="rsi"><span><i class="fa-solid fa-wave-square"></i> RSI (14)</span><i class="fa-solid fa-check chk"></i></div>
 <div class="ddsep"></div>
@@ -550,6 +658,10 @@ margin-right:6px;
 <div id="ld"><div class="spin"></div><div class="lt">SYNCING</div></div>
 <div id="ctx">
 <div data-a="price"><i class="fa-solid fa-copy" style="color:var(--up)"></i> Copy Price</div>
+<div data-a="invert-scale" id="ctx-invert" style="display:flex;justify-content:space-between;align-items:center;">
+  <span><i class="fa-solid fa-arrows-up-down" style="color:var(--yel);margin-right:6px;"></i> Invert Scale</span>
+  <i class="fa-solid fa-check chk" id="ctx-invert-chk" style="color:var(--ac);opacity:0;font-size:11px;"></i>
+</div>
 <div data-a="shot"><i class="fa-solid fa-camera"></i> Copy Screenshot</div>
 <div data-a="save"><i class="fa-solid fa-download"></i> Save Screenshot</div>
 </div>
@@ -591,27 +703,161 @@ const SK = 'eng_v7_settings_1';
 
 const S = {
 symbol:'BTCUSDT', tf:'5m', style:'candles', tz:'auto',
-charts:{}, series:{}, panels:{}, order:[],
-prices:[], spotBars:new Map(),
-rawBars:new Map(), oldestTime:null, loadingHist:false, noMore:false,
-oiRaw:[], lsrRaw:[], wsK:null, wsL:null,
-liqRaw:[], liqMarkers:[],
-vp:{ en:true, cv:null, ctx:null, w:80, offR:66, lastKey:'' },
-alerts: [],   // multi price alerts
-tg:{ token:'', chat:'' },
-thr:{ liq:500000, vol:0 },
-livePrice:0, volHit:0,
-/* Flag that suppresses timescale propagation during programmatic setData.
-      Prevents the B/S-scatter bug when history loads. */
-_syncing:false,
-_autoArea: false,        // true = հիմա area-ն ա ցուցադրվում
-_autoS: null,            // auto area series-ի reference
-_autoT: 0,        // 0 = candles, 1 = area (current progress)
-_ready:false, _restoreVP:true,
+chart: null,
+charts: {},
+series: {},
+activePanels: new Map(),
+order: [],
+prices: [], spotBars: new Map(),
+rawBars: new Map(), oldestTime: null, loadingHist: false, noMore: false,
+oiMap: new Map(),
+lsrRaw: [], wsK: null, wsL: null,
+liqRaw: [], liqMarkers: [],
+vp: { en:true, cv:null, ctx:null, w:80, offR:66, lastKey:'' },
+alerts: [],   
+tg: { token:'', chat:'' },
+thr: { liq:500000, vol:0 },
+livePrice: 0, volHit: 0,
+_autoArea: false,
+_autoS: null,
+_autoT: 0,
+_ready: false, _restoreVP: true,
 liqEnabled: false
-
-
 };
+
+/* --- Multi-Exchange Aggregated OI Fetchers (from net_DELTA) --- */
+/* --- Fast Parallel Multi-Exchange Aggregated OI Fetchers --- */
+/* --- Smart Resilient Paginated Multi-Exchange Aggregated OI --- */
+const BASE_5M = 5 * 60 * 1000;
+const OI_WINDOW_DAYS = 30;
+
+async function fetchWithTimeout(url, timeoutMs = 4000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(id);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch(e) {
+    clearTimeout(id);
+    return null;
+  }
+}
+
+// 1. Binance Futures OI (30 days 5m history in parallel chunks)
+async function fetchBinanceOI(symbol, start, end) {
+  const m = new Map();
+  const span = 500 * BASE_5M;
+  const tasks = [];
+  for (let s = start; s <= end; s += span) {
+    const e = Math.min(s + span - BASE_5M, end);
+    const u = `https://fapi.binance.com/futures/data/openInterestHist?symbol=${symbol}&period=5m&limit=500&startTime=${s}&endTime=${e}`;
+    tasks.push(fetchWithTimeout(u, 4500));
+  }
+  const results = await Promise.allSettled(tasks);
+  for (const r of results) {
+    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+      for (const x of r.value) {
+        m.set(Math.round(x.timestamp / BASE_5M) * BASE_5M, +x.sumOpenInterest);
+      }
+    }
+  }
+  return m;
+}
+
+// 2. Bybit Linear OI (Deep pagination backwards with cursor / time windows)
+async function fetchBybitOI(symbol, start, end) {
+  const m = new Map();
+  const span = 200 * BASE_5M;
+  const tasks = [];
+  for (let s = start; s <= end; s += span) {
+    const e = Math.min(s + span - BASE_5M, end);
+    const u = 'https://api.bybit.com/v5/market/open-interest?' + new URLSearchParams({
+      category: 'linear', symbol: symbol, intervalTime: '5min', startTime: s, endTime: e, limit: 200
+    });
+    tasks.push(fetchWithTimeout(u, 3500));
+  }
+  const results = await Promise.allSettled(tasks);
+  for (const r of results) {
+    if (r.status === 'fulfilled' && r.value?.result?.list) {
+      for (const x of r.value.result.list) {
+        const t = Math.round(+x.timestamp / BASE_5M) * BASE_5M;
+        m.set(t, +x.openInterest);
+      }
+    }
+  }
+  return m;
+}
+
+// 3. OKX SWAP OI (Rubik Stat with begin/end pagination)
+// 3. OKX SWAP OI (file:// բրաուզերում CORS-ը լուռ շրջանցելով)
+async function fetchOkxOI(symbol, start, end) {
+  const m = new Map();
+  if (window.location.protocol === 'file:') return m; // file:// պրոտոկոլով OKX-ը CORS error է տալիս
+  const base = symbol.endsWith('USDT') ? symbol.slice(0, -4) : symbol;
+  const instId = `${base}-USDT-SWAP`;
+  const span = 100 * BASE_5M;
+  const tasks = [];
+  for (let s = start; s <= end; s += span) {
+    const e = Math.min(s + span - BASE_5M, end);
+    const u = 'https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?' + new URLSearchParams({
+      instId: instId, period: '5m', begin: s, end: e, limit: 100
+    });
+    tasks.push(fetchWithTimeout(u, 2500));
+  }
+  const results = await Promise.allSettled(tasks);
+  for (const r of results) {
+    if (r.status === 'fulfilled' && Array.isArray(r.value?.data)) {
+      for (const row of r.value.data) {
+        const t = Math.round(+row[0] / BASE_5M) * BASE_5M;
+        m.set(t, +row[1]);
+      }
+    }
+  }
+  return m;
+}
+
+// 4. Smart Carry-Forward Aggregation: վերջին մոմի 50% անկումը 100%-ով բացառված է
+async function fetchAggregatedOI(symbol, start, end) {
+  const floor = Math.ceil((Date.now() - OI_WINDOW_DAYS * 864e5) / BASE_5M) * BASE_5M;
+  start = Math.max(start, floor);
+  const out = new Map();
+  if (start > end) return out;
+
+  const [bn, bb, ok] = await Promise.allSettled([
+    fetchBinanceOI(symbol, start, end),
+    fetchBybitOI(symbol, start, end),
+    fetchOkxOI(symbol, start, end)
+  ]);
+
+  const sources = [bn, bb, ok].filter(x => x.status === 'fulfilled' && x.value && x.value.size > 0).map(x => x.value);
+  if (!sources.length) return out;
+
+  const allTimes = new Set();
+  for (const src of sources) for (const t of src.keys()) allTimes.add(t);
+
+  const sortedTimes = Array.from(allTimes).sort((a, b) => a - b);
+  const lastKnown = new Map();
+
+  for (const t of sortedTimes) {
+    let sum = 0;
+    let anyHas = false;
+    for (const src of sources) {
+      if (src.has(t)) {
+        const val = src.get(t);
+        lastKnown.set(src, val);
+        sum += val;
+        anyHas = true;
+      } else if (lastKnown.has(src)) {
+        // Եթե որևէ բորսա 5 րոպե ուշացումով է տալիս, վերցնում ենք նախորդ հայտնի արժեքը (անկում չի լինում)
+        sum += lastKnown.get(src);
+      }
+    }
+    if (anyHas) out.set(t, sum);
+  }
+  return out;
+}
 
 window.OF_CONTEXT = { get S() { return S; } };
 
@@ -673,379 +919,381 @@ if(!r.ok) throw new Error('HTTP '+r.status);
 return r.json();
 }
 
-/* ═══════════════ UNIVERSAL CROSSHAIR (physical line) ═══════════════ */
+/* ═══════════════ NET DELTA & WEIGHTS MATHEMATICS (from net_DELTA) ═══════════════ */
+/* ═══════════════ NET DELTA & WEIGHTS MATHEMATICS (from net_DELTA) ═══════════════ */
+/* ═══════════════ NET DELTA & WEIGHTS MATHEMATICS (from net_DELTA) ═══════════════ */
+function seededRandom(seed) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function computeWeights(k, dc) {
+  const V = Math.max(k.volume, 1e-9);
+  const B = k.takerBuy, S_ = V - B;
+  const ret = k.open > 0 ? (k.close - k.open) / k.open : 0;
+
+  const sellP  = Math.max(0, S_ - B) / V;
+  const buyP   = Math.max(0, B - S_) / V;
+  const oiDrop = Math.max(0, -dc) / V;
+
+  const longLiq  = oiDrop * sellP * (ret < 0 ? 1 : 0.3);
+  const shortLiq = oiDrop * buyP  * (ret > 0 ? 1 : 0.3);
+
+  const seed = (k.time * 1000) / 60000;
+  const rndL = seededRandom(seed) - 0.5;
+  const rndS = seededRandom(seed + 7.31) - 0.5;
+
+  const BASE_W = 0.10;
+  const CVD_W  = 0.05;
+  const DENS_K = 2.5;
+  const RAND_A = 0.20;
+
+  const wLong  = 1 + BASE_W + CVD_W * sellP + RAND_A * rndL + DENS_K * longLiq;
+  const wShort = 1 + BASE_W + CVD_W * buyP  + RAND_A * rndS + DENS_K * shortLiq;
+  return { wLong, wShort };
+}
+
+function getOIAt(oiMap, tsMs) {
+  if (!oiMap || !oiMap.size) return undefined;
+  const rounded = Math.round(tsMs / BASE_5M) * BASE_5M;
+  if (oiMap.has(rounded)) return oiMap.get(rounded);
+  if (oiMap.has(tsMs)) return oiMap.get(tsMs);
+  if (oiMap.has(rounded - BASE_5M)) return oiMap.get(rounded - BASE_5M);
+  if (oiMap.has(rounded + BASE_5M)) return oiMap.get(rounded + BASE_5M);
+  return undefined;
+}
+
+// Compute Net Bars only where real OI exists; otherwise null (clean whitespace)
+function computeNetBars(bars, oiMap, tfSecVal) {
+  const out = new Array(bars.length);
+  const barMs = (tfSecVal || 300) * 1000;
+  for (let i = 0; i < bars.length; i++) {
+    const k = bars[i];
+    const V = Math.max(k.volume, 1e-9), B = k.takerBuy, Sv = V - B;
+    const rawDelta = B - Sv;
+    const tStart = k.time * 1000;
+    const tEnd = tStart + barMs;
+    const a = getOIAt(oiMap, tStart);
+    const b = getOIAt(oiMap, tEnd);
+    let nl = null, ns = null, nd = null;
+    if (a !== undefined && b !== undefined) {
+      const dc = Math.max(-V, Math.min(V, b - a));
+      const { wLong, wShort } = computeWeights(k, dc);
+      nl = (dc * wLong  + rawDelta) / 2;
+      ns = (dc * wShort - rawDelta) / 2;
+      nd = nl - ns;
+    }
+    out[i] = { time: k.time, nd, nl, ns, rawDelta };
+  }
+  return out;
+}
+
+function buildNetCumulativeMetric(rows, key, tfSecVal) {
+  const res = new Map();
+  let cum = 0, cur = null;
+  for (const r of rows) {
+    const x = r[key];
+    if (x === null) continue; // Skip bars without real OI so slope and divergence remain true
+    const bt = Math.floor(r.time / tfSecVal) * tfSecVal;
+    if (!cur || cur.time !== bt) { cur = { time: bt, open: cum, high: cum, low: cum, close: cum }; res.set(bt, cur); }
+    cum += x;
+    cur.close = cum;
+    if (cum > cur.high) cur.high = cum;
+    if (cum < cur.low) cur.low = cum;
+  }
+  return res;
+}
+
+// Build REAL Candlesticks with Bodies & Wicks (Yellow = Rising, Purple = Falling)
+function buildAggOiCandles(bars, oiMap, tfSecVal) {
+  const res = new Map();
+  if (!oiMap || !oiMap.size) return res;
+  const barMs = (tfSecVal || 300) * 1000;
+
+  for (let i = 0; i < bars.length; i++) {
+    const k = bars[i];
+    const tStart = k.time * 1000;
+    const tEnd = tStart + barMs;
+
+    // Collect all 5m OI sample points that fall within this bar
+    const samples = [];
+    for (let t = tStart; t <= tEnd; t += BASE_5M) {
+      const v = getOIAt(oiMap, t);
+      if (v !== undefined) samples.push(v);
+    }
+
+    if (samples.length >= 2) {
+      const o = samples[0];
+      const c = samples[samples.length - 1];
+      const h = Math.max(...samples);
+      const l = Math.min(...samples);
+      res.set(k.time, { time: k.time, open: o, high: h, low: l, close: c });
+    } else if (samples.length === 1) {
+      // If only 1 sample, link with previous bar's close so it forms a real candle body
+      const prevEntry = i > 0 ? res.get(bars[i - 1].time) : null;
+      const o = prevEntry ? prevEntry.close : samples[0];
+      const c = samples[0];
+      res.set(k.time, { time: k.time, open: o, high: Math.max(o, c), low: Math.min(o, c), close: c });
+    }
+  }
+  return res;
+}
+/* ═══════════════ NATIVE CROSSHAIR / SCALE HELPERS ═══════════════ */
 const XH = {
-line: null, label: null, raf: 0,
-pendingX: null, pendingTime: null, scaleWidth: 68,
-
-init(){
-this.line = $('#xh-line');
-this.label = $('#xh-label');
-const stack = $('#stack');
-stack.addEventListener('mouseleave', () => this.hide());
-stack.addEventListener('touchmove', e => {
-if(e.touches.length !== 1) return;
-const t = e.touches[0];
-const stackRect = stack.getBoundingClientRect();
-const x = t.clientX - stackRect.left;
-if(!this.isInsideChart(x, stackRect)){ this.hide(); return; }
-this.showAt(x, null);
-}, { passive:true });
-stack.addEventListener('touchend', () => this.hide());
-window.addEventListener('resize', () => {
-try { this.scaleWidth = S.charts.main.priceScale('right').width() || 68; } catch(e){}
-});
-},
-
-isInsideChart(x, stackRect){
-const chartEl = $('#c-main');
-if(!chartEl) return false;
-const r = chartEl.getBoundingClientRect();
-const left = r.left - stackRect.left;
-const right = left + r.width - this.scaleWidth;
-return x >= left && x <= right;
-},
-
-fromChart(param, chartId){
-if(!param || !param.point || param.time === undefined){ this.hide(); return; }
-const chartEl = chartId === 'main' ? $('#c-main') : (S.panels[chartId] ? S.panels[chartId].container : null);
-if(!chartEl){ this.hide(); return; }
-const stackRect = $('#stack').getBoundingClientRect();
-const chartRect = chartEl.getBoundingClientRect();
-const x = (chartRect.left - stackRect.left) + param.point.x;
-try { this.scaleWidth = S.charts.main.priceScale('right').width() || this.scaleWidth; } catch(e){}
-if(!this.isInsideChart(x, stackRect)){ this.hide(); return; }
-this.showAt(x, param.time);
-},
-
-showAt(x, time){
-this.pendingX = x;
-this.pendingTime = time;
-if(this.raf) return;
-this.raf = requestAnimationFrame(() => {
-this.raf = 0;
-if(this.pendingX == null){ this.hide(); return; }
-this.line.style.left = this.pendingX + 'px';
-this.line.style.display = 'block';
-if(this.pendingTime != null){
-this.label.textContent = fmtTime(this.pendingTime);
-this.label.style.left = this.pendingX + 'px';
-this.label.style.display = 'block';
-} else {
-this.label.style.display = 'none';
-}
-});
-},
-
-hide(){
-this.pendingX = null;
-this.pendingTime = null;
-if(this.line) this.line.style.display = 'none';
-if(this.label) this.label.style.display = 'none';
-},
-
-hook(ch, chartId){
-if(ch._xhHooked) return;
-ch._xhHooked = true;
-ch.subscribeCrosshairMove(param => this.fromChart(param, chartId));
-}
+  scaleWidth: 68,
+  init() {},
+  hide() {},
+  fromChart() {},
+  hook() {}
 };
-
-
-
-/* ═══════════════ TIME-SCALE SYNC ═══════════════ */
-/* Guard against feedback loops and against propagating ranges that were
-    set programmatically during setData (which is what caused the B/S scatter). */
-function hookTimeScale(ch){
-if(ch._tsHooked) return;
-ch._tsHooked = true;
-ch.timeScale().subscribeVisibleLogicalRangeChange(range => {
-if(S._syncing || !range) return;
-S._syncing = true;
-try {
-Object.entries(S.charts).forEach(([id, other]) => {
-if(other === ch || !other) return;
-try { other.timeScale().setVisibleLogicalRange(range); } catch(e){}
-});
-} finally {
-S._syncing = false;
-}
-updateAlertLabel();
-});
-}
-
-function applyMainRange(ch){
-if(!ch || !S.charts.main) return;
-try {
-const r = S.charts.main.timeScale().getVisibleLogicalRange();
-if(r) ch.timeScale().setVisibleLogicalRange(r);
-} catch(e){}
-}
-
-function syncAllPanelsToMain(){
-S._syncing = true;
-try {
-Object.entries(S.charts).forEach(([id,c]) => {
-if(id === 'main' || !c) return;
-applyMainRange(c);
-});
-} finally {
-S._syncing = false;
-}
-}
+function hookTimeScale() {}
+function applyMainRange() {}
+function syncAllPanelsToMain() {}
 
 
 
 /* ═══════════════ CHART BUILDER ═══════════════ */
-function mkChart(container, opts={}){
-return LWC.createChart(container, {
-width: Math.max(1, container.clientWidth),
-height: Math.max(1, container.clientHeight),
-layout:{
-background:{ type:'solid', color:'transparent' },
-textColor: C.TXT,
-fontFamily: 'JetBrains Mono, monospace',
-fontSize: 10
-},
-grid:{ vertLines:{ color: C.GRID }, horzLines:{ color: C.GRID } },
-crosshair:{
-mode: LWC.CrosshairMode.Normal,
-vertLine:{ color:'transparent', width:1, style:0, labelVisible:false },
-horzLine:{ color: C.CROSS, width:1, style:3, labelBackgroundColor:'#1c1f26', labelVisible: opts.hideHzLabel !== true }
-},
-timeScale:{
-timeVisible:true, secondsVisible:false,
-borderColor: C.LINE, rightOffset:4, barSpacing:6,
-fixLeftEdge:false, lockVisibleTimeRangeOnResize:true,
-visible: opts.timeAxis !== false
-},
-rightPriceScale:{
-  mode: opts.priceMode !== undefined ? opts.priceMode : 0,
-  borderColor: C.LINE,
-  scaleMargins: opts.margins || { top:0.1, bottom:0.1 },
-  autoScale: true,
-  minimumWidth: 68,
-  entireTextOnly: false
-},
-handleScroll:{ mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
-handleScale:{ axisPressedMouseMove:true, mouseWheel:true, pinch:true }
-});
-}
+/* ═══════════════ UNIFIED CHART BUILDER (LWC v5 Native Panes) ═══════════════ */
+const DELTA_POS = '#c5d14d', DELTA_NEG = '#7c6bd0';
 
-/* ═══════════════ MAIN CHART ═══════════════ */
 function buildMain(){
-const container = $('#c-main');
-container.innerHTML = '';
-const ch = mkChart(container, { margins:{ top:0.05, bottom:0.30 }, hideHzLabel:false });
-S.charts.main = ch;
-
-S.series.candle = ch.addCandlestickSeries({
-upColor: C.UP, downColor: C.DN, borderVisible:false,
-wickUpColor: C.UP, wickDownColor: C.DN,
-priceFormat:{ type:'custom', formatter: fmtP, minMove: 1e-8 },
-lastValueVisible:true,
-priceLineVisible:true,
-priceLineColor: C.UP,
-crosshairMarkerVisible:true
-});
-
-S.series.volume = ch.addHistogramSeries({
-color: C.VOL, priceFormat:{ type:'volume' },
-priceScaleId:'vol', lastValueVisible:false, priceLineVisible:false
-});
-ch.priceScale('vol').applyOptions({ scaleMargins:{ top:0.78, bottom:0 }, visible:false });
-
-const ro = new ResizeObserver(() => {
-const w = Math.max(1, container.clientWidth);
-const h = Math.max(1, container.clientHeight);
-try { ch.applyOptions({ width:w, height:h }); } catch(e){}
-S.vp.lastKey = '';
-try { XH.scaleWidth = ch.priceScale('right').width() || 68; } catch(e){}
-updateAlertLabel();
-});
-ro.observe(container);
-S._mainRO = ro;
-
-ch.timeScale().subscribeVisibleLogicalRangeChange(r => {
-if(!r || S._syncing) return; 
-const visibleBars = r.to - r.from;
-const leftRemaining = r.from;
-/* Ավելի վաղ trigger — եթե user-ը մոտենում է ձախ եզրին */
-const threshold = Math.max(150, visibleBars * 1.5);
-if(leftRemaining < threshold && !S.loadingHist && S.oldestTime && S._ready){
-  loadHistory(3);
-}
-scheduleAutoCheck();
-});
-
-
-
-hookTimeScale(ch);
-XH.hook(ch, 'main');
-setupCursorTracker(ch);
-
-/* ═══ NATIVE BRUSH PLUGIN LWC V4 (SELECT, DELETE, UNDO) ═══ */
-class BrushPlugin {
-  constructor(chart, series) {
-    this.chart = chart; this.series = series;
-    this.lines = []; this.cur = null; this.isDraw = false;
-  }
-  paneViews() {
-    return [{
-      update: () => {},
-      renderer: () => ({
-        zOrder: 'top',
-        draw: (target) => {
-          target.useMediaCoordinateSpace(({ context: ctx }) => {
-            ctx.save(); 
-            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            this.lines.forEach(l => {
-              if (l.points.length < 2) return;
-              ctx.lineWidth = l.selected ? 3 : 2; 
-              ctx.strokeStyle = l.selected ? '#fff' : '#00ffd5'; 
-              ctx.beginPath();
-              let moved = false;
-              l.points.forEach(pt => {
-                const x = this.chart.timeScale().logicalToCoordinate(pt.logical);
-                const y = this.series.priceToCoordinate(pt.price);
-                if (x === null || y === null) return;
-                if (!moved) { ctx.moveTo(x, y); moved = true; } else { ctx.lineTo(x, y); }
-              });
-              ctx.stroke();
-            });
-            ctx.restore();
-          });
-        }
-      })
-    }];
-  }
-  updateAllViews() { if (this.requestUpdate) this.requestUpdate(); }
-  attached({requestUpdate}) { this.requestUpdate = requestUpdate; }
-  detached() { this.requestUpdate = null; }
+  const container = document.getElementById('c-main');
+  container.innerHTML = '';
   
-  start(l, p) { this.deselectAll(); this.cur = { points: [{logical: l, price: p}], selected: false }; this.lines.push(this.cur); this.isDraw = true; }
-  add(l, p) { if (this.isDraw && this.cur) { this.cur.points.push({logical: l, price: p}); this.updateAllViews(); } }
-  stop() { this.isDraw = false; this.cur = null; }
-  clear() { this.lines = []; this.updateAllViews(); }
-  undo() { this.lines.pop(); this.updateAllViews(); }
-  deleteSelected() { this.lines = this.lines.filter(l => !l.selected); this.updateAllViews(); }
-  deselectAll() { this.lines.forEach(l => l.selected = false); this.updateAllViews(); }
-  
-  checkHit(x, y) {
-    let hit = null;
-    for (let i = this.lines.length - 1; i >= 0; i--) {
-      const l = this.lines[i];
-      if (l.points.length < 2) continue;
-      for (let j = 0; j < l.points.length - 1; j++) {
-        const x1 = this.chart.timeScale().logicalToCoordinate(l.points[j].logical);
-        const y1 = this.series.priceToCoordinate(l.points[j].price);
-        const x2 = this.chart.timeScale().logicalToCoordinate(l.points[j+1].logical);
-        const y2 = this.series.priceToCoordinate(l.points[j+1].price);
-        if (x1 === null || y1 === null || x2 === null || y2 === null) continue;
-        
-        const l2 = (x2 - x1)**2 + (y2 - y1)**2;
-        let t = l2 === 0 ? 0 : ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / l2;
-        t = Math.max(0, Math.min(1, t));
-        const dist = Math.hypot(x - (x1 + t * (x2 - x1)), y - (y1 + t * (y2 - y1)));
-        
-        if (dist < 6) { hit = l; break; }
+  const ch = LWC.createChart(container, {
+    autoSize: true,
+    layout: {
+      background: { type: 'solid', color: '#0d1017' },
+      textColor: C.TXT,
+      fontFamily: 'JetBrains Mono, monospace',
+      fontSize: 10,
+      attributionLogo: false,
+      panes: {
+        enableResize: true,
+        separatorColor: 'rgba(255,255,255,0.08)',
+        separatorHoverColor: 'rgba(0,255,213,0.3)'
       }
-      if (hit) break;
+    },
+    grid: { vertLines: { color: C.GRID }, horzLines: { color: C.GRID } },
+    crosshair: {
+      mode: LWC.CrosshairMode.Normal,
+      vertLine: { color: C.CROSS, width: 1, style: 3, labelVisible: true },
+      horzLine: { color: C.CROSS, width: 1, style: 3, labelBackgroundColor: '#1c1f26', labelVisible: true }
+    },
+    timeScale: {
+      timeVisible: true, secondsVisible: false,
+      borderColor: C.LINE, rightOffset: 6, barSpacing: 6,
+      fixLeftEdge: false, lockVisibleTimeRangeOnResize: true
+    },
+    rightPriceScale: {
+      borderColor: C.LINE,
+      autoScale: true,
+      minimumWidth: 68
     }
-    this.deselectAll();
-    if (hit) { hit.selected = true; this.updateAllViews(); return true; }
-    return false;
+  });
+  
+  S.chart = ch;
+  S.charts.main = ch;
+
+  // Main Candlestick Series (Pane 0)
+  S.series.candle = ch.addSeries(LWC.CandlestickSeries, {
+    upColor: C.UP, downColor: C.DN, borderVisible: false,
+    wickUpColor: C.UP, wickDownColor: C.DN,
+    priceFormat: { type: 'custom', formatter: fmtP, minMove: 1e-8 },
+    lastValueVisible: true, priceLineVisible: true, priceLineColor: C.UP,
+    title: ''
+  }, 0);
+
+  // Main Volume Histogram (Pane 0, overlay scale)
+  S.series.volume = ch.addSeries(LWC.HistogramSeries, {
+    color: C.VOL, priceFormat: { type: 'volume' },
+    priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false
+  }, 0);
+  ch.priceScale('vol', 0).applyOptions({ scaleMargins: { top: 0.80, bottom: 0 }, visible: false });
+
+  // Handle stretch factor for Main Pane
+  const p0 = ch.panes()[0];
+  if (p0) p0.setStretchFactor(4);
+
+  // Natural Smooth History Pagination (Pre-loads Price + Volume at 70 bars before edge)
+  ch.timeScale().subscribeVisibleLogicalRangeChange(r => {
+    if (!r) return;
+    if (r.from < 70 && !S.loadingHist && !S.noMore && S.oldestTime && S._ready) {
+      loadOlderBars();
+    }
+    scheduleAutoCheck();
+    scheduleVP();
+    updateAlertLabel();
+  });
+
+  setupCursorTracker(ch);
+
+  /* ═══ NATIVE BRUSH PLUGIN LWC V5 (RETAINED) ═══ */
+  class BrushPlugin {
+    constructor(chart, series) {
+      this.chart = chart; this.series = series;
+      this.lines = []; this.cur = null; this.isDraw = false;
+    }
+    paneViews() {
+      return [{
+        update: () => {},
+        renderer: () => ({
+          zOrder: 'top',
+          draw: (target) => {
+            target.useMediaCoordinateSpace(({ context: ctx }) => {
+              ctx.save(); 
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              this.lines.forEach(l => {
+                if (l.points.length < 2) return;
+                ctx.lineWidth = l.selected ? 3 : 2; 
+                ctx.strokeStyle = l.selected ? '#fff' : '#00ffd5'; 
+                ctx.beginPath();
+                let moved = false;
+                l.points.forEach(pt => {
+                  const x = this.chart.timeScale().logicalToCoordinate(pt.logical);
+                  const y = this.series.priceToCoordinate(pt.price);
+                  if (x === null || y === null) return;
+                  if (!moved) { ctx.moveTo(x, y); moved = true; } else { ctx.lineTo(x, y); }
+                });
+                ctx.stroke();
+              });
+              ctx.restore();
+            });
+          }
+        })
+      }];
+    }
+    updateAllViews() { if (this.requestUpdate) this.requestUpdate(); }
+    attached({requestUpdate}) { this.requestUpdate = requestUpdate; }
+    detached() { this.requestUpdate = null; }
+    start(l, p) { this.deselectAll(); this.cur = { points: [{logical: l, price: p}], selected: false }; this.lines.push(this.cur); this.isDraw = true; }
+    add(l, p) { if (this.isDraw && this.cur) { this.cur.points.push({logical: l, price: p}); this.updateAllViews(); } }
+    stop() { this.isDraw = false; this.cur = null; }
+    clear() { this.lines = []; this.updateAllViews(); }
+    undo() { this.lines.pop(); this.updateAllViews(); }
+    deleteSelected() { this.lines = this.lines.filter(l => !l.selected); this.updateAllViews(); }
+    deselectAll() { this.lines.forEach(l => l.selected = false); this.updateAllViews(); }
+    checkHit(x, y) {
+      let hit = null;
+      for (let i = this.lines.length - 1; i >= 0; i--) {
+        const l = this.lines[i];
+        if (l.points.length < 2) continue;
+        for (let j = 0; j < l.points.length - 1; j++) {
+          const x1 = this.chart.timeScale().logicalToCoordinate(l.points[j].logical);
+          const y1 = this.series.priceToCoordinate(l.points[j].price);
+          const x2 = this.chart.timeScale().logicalToCoordinate(l.points[j+1].logical);
+          const y2 = this.series.priceToCoordinate(l.points[j+1].price);
+          if (x1 === null || y1 === null || x2 === null || y2 === null) continue;
+          const l2 = (x2 - x1)**2 + (y2 - y1)**2;
+          let t = l2 === 0 ? 0 : ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / l2;
+          t = Math.max(0, Math.min(1, t));
+          const dist = Math.hypot(x - (x1 + t * (x2 - x1)), y - (y1 + t * (y2 - y1)));
+          if (dist < 6) { hit = l; break; }
+        }
+        if (hit) break;
+      }
+      this.deselectAll();
+      if (hit) { hit.selected = true; this.updateAllViews(); return true; }
+      return false;
+    }
   }
+
+  const brush = new BrushPlugin(ch, S.series.candle);
+  S.series.candle.attachPrimitive(brush);
+
+  const _drawBtn = document.getElementById('bd');
+  let _drawOn = false;
+
+  S._setDrawMode = function(on) {
+    _drawOn = !!on;
+    try { ch.applyOptions({ handleScroll: !_drawOn, handleScale: !_drawOn }); } catch(e){}
+    container.style.cursor = _drawOn ? 'crosshair' : '';
+    if(_drawBtn) _drawBtn.classList.toggle('active', _drawOn);
+  };
+
+  if(_drawBtn) {
+    _drawBtn.onclick = (e) => {
+      e.stopPropagation();
+      S._setDrawMode(!_drawOn);
+    };
+  }
+
+  const getCoord = (e) => {
+    const rc = container.getBoundingClientRect();
+    const t_ev = (e.touches && e.touches.length) ? e.touches[0] : e;
+    const x = t_ev.clientX - rc.left, y = t_ev.clientY - rc.top;
+    return { 
+      x, y,
+      l: ch.timeScale().coordinateToLogical(x), 
+      p: S.series.candle.coordinateToPrice(y) 
+    };
+  };
+
+  container.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button > 0) return;
+    const {x, y, l, p} = getCoord(e);
+    if (!_drawOn) {
+      if (brush.checkHit(x, y)) e.stopPropagation();
+      return;
+    }
+    if (l !== null && p !== null) { brush.start(l, p); e.stopPropagation(); }
+  }, true); 
+
+  container.addEventListener('pointermove', e => {
+    if(!_drawOn || !brush.isDraw) return;
+    const {l, p} = getCoord(e);
+    if(l !== null && p !== null) { brush.add(l, p); e.stopPropagation(); }
+  }, true);
+
+container.addEventListener('pointerup', () => { if(_drawOn) brush.stop(); }, true);
+
+  // Double-click on Main Price Pane to maximize / restore
+  container.addEventListener('dblclick', e => {
+    if (_drawOn) return;
+    const rc = container.getBoundingClientRect();
+    if (e.clientX < rc.right - 72) {
+      e.preventDefault(); e.stopPropagation();
+      toggleMaximizePane(0);
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && _drawOn) S._setDrawMode(false);
+    if (e.key === 'Delete' || e.key === 'Backspace') brush.deleteSelected();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') brush.undo();
+  });
+
+  S.dmClear = () => brush.clear();
 }
 
-const brush = new BrushPlugin(ch, S.series.candle);
-S.series.candle.attachPrimitive(brush);
+/* ═══════════════ CURSOR PERCENT TRACKER ═══════════════ */
+function setupCursorTracker(ch){
+  const lbl = document.getElementById('cursor-lbl');
+  if(!lbl) return;
+  ch.subscribeCrosshairMove(param => {
+    if(!param || !param.point || param.time === undefined){ lbl.style.display='none'; return; }
+    let price;
+    try{ price = S.series.candle.coordinateToPrice(param.point.y); }catch(e){ price=null; }
+    if(price == null || !isFinite(price)){ lbl.style.display='none'; return; }
 
-const _drawBtn = document.getElementById('bd');
-let _drawOn = false;
+    const live = S.livePrice || (S.prices.length ? S.prices[S.prices.length-1].close : price);
+    const pct = live ? ((price-live)/live)*100 : 0;
+    const cls = pct > 0.005 ? 'pos' : pct < -0.005 ? 'neg' : 'zero';
 
-S._setDrawMode = function(on) {
-  _drawOn = !!on;
-  try { ch.applyOptions({ handleScroll: !_drawOn, handleScale: !_drawOn }); } catch(e){}
-  container.style.cursor = _drawOn ? 'crosshair' : '';
-  if(_drawBtn) _drawBtn.classList.toggle('active', _drawOn);
-};
+    const pctEl = lbl.querySelector('.pct');
+    if (pctEl) {
+      pctEl.textContent = (pct>0?'+':'')+pct.toFixed(2)+'%';
+      pctEl.className = 'pct '+cls;
+    }
 
-if(_drawBtn) {
-  _drawBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    S._setDrawMode(!_drawOn);
+    lbl.style.right = (XH.scaleWidth+6)+'px';
+    lbl.style.top = param.point.y+'px';
+    lbl.style.display='flex';
   });
 }
 
-const getCoord = (e) => {
-  const rc = container.getBoundingClientRect();
-  const t_ev = (e.touches && e.touches.length) ? e.touches[0] : e;
-  const x = t_ev.clientX - rc.left, y = t_ev.clientY - rc.top;
-  return { 
-    x, y,
-    l: ch.timeScale().coordinateToLogical(x), 
-    p: S.series.candle.coordinateToPrice(y) 
-  };
-};
+const PDEF = { oi:1, oid:1, nl:1, ns:1, ndc:1, nd:1, bsd:1, pdelta:1, lsr:1, rsi:1 };
 
-container.addEventListener('pointerdown', e => {
-  if (e.button !== undefined && e.button > 0) return;
-  const {x, y, l, p} = getCoord(e);
-  
-  if (!_drawOn) {
-    if (brush.checkHit(x, y)) e.stopPropagation();
-    return;
-  }
-  
-  if (l !== null && p !== null) { brush.start(l, p); e.stopPropagation(); }
-}, true); 
-
-container.addEventListener('pointermove', e => {
-  if(!_drawOn || !brush.isDraw) return;
-  const {l, p} = getCoord(e);
-  if(l !== null && p !== null) { brush.add(l, p); e.stopPropagation(); }
-}, true);
-
-window.addEventListener('pointerup', () => { if(_drawOn) brush.stop(); }, true);
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && _drawOn) S._setDrawMode(false);
-  if (e.key === 'Delete' || e.key === 'Backspace') brush.deleteSelected();
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') brush.undo();
-});
-
-S.dmClear = () => brush.clear();
-}
-
-
-
-function setupCursorTracker(ch){
-const lbl = $('#cursor-lbl');
-if(!lbl) return;
-ch.subscribeCrosshairMove(param => {
-if(!param || !param.point || param.time === undefined){ lbl.style.display='none'; return; }
-let price;
-try{ price = S.series.candle.coordinateToPrice(param.point.y); }catch(e){ price=null; }
-if(price == null || !isFinite(price)){ lbl.style.display='none'; return; }
-
-const live = S.livePrice || (S.prices.length ? S.prices[S.prices.length-1].close : price);
-const pct = live ? ((price-live)/live)*100 : 0;
-const cls = pct>0.005?'pos':pct<-0.005?'neg':'zero';
-
-const pctEl = lbl.querySelector('.pct');
-pctEl.textContent = (pct>0?'+':'')+pct.toFixed(2)+'%';
-pctEl.className = 'pct '+cls;
-
-lbl.style.right = (XH.scaleWidth+6)+'px';
-lbl.style.top = param.point.y+'px';
-lbl.style.display='flex';
-});
-}
-
-
-
-/* ═══════════════ MULTI ALERT LABELS ═══════════════ */
+/* ═══════════════ MULTI ALERT LABELS ENGINE ═══════════════ */
 function _ensureAlertLabel(a){
   if(a.labelEl && a.labelEl.isConnected) return a.labelEl;
   const cont = document.getElementById('alert-labels');
@@ -1075,21 +1323,15 @@ function updateAlertLabels(){
   const H = ct.clientHeight;
   const W = XH.scaleWidth || 68;
 
-  /* ՄԻԱՅՆ active alert-ները chart-ի վրա */
   const activeAlerts = S.alerts.filter(a => a.symbol === S.symbol && a.status === 'active');
   const activeIds = new Set(activeAlerts.map(a => a.id));
 
-  /* Remove stale labels (alerts deleted or wrong symbol) */
   cont.querySelectorAll('.alert-lbl-item').forEach(el => {
-    if(!el.dataset.aid || !activeIds.has(el.dataset.aid)){
-      el.remove();
-    }
+    if(!el.dataset.aid || !activeIds.has(el.dataset.aid)) el.remove();
   });
 
-  /* Ensure label exists for each active alert */
   activeAlerts.forEach(a => { _ensureAlertLabel(a); });
 
-  /* Compute Y + text, then collision-adjust */
   const visible = [];
   activeAlerts.forEach(a => {
     const el = a.labelEl;
@@ -1097,10 +1339,7 @@ function updateAlertLabels(){
 
     let y;
     try{ y = S.series.candle.priceToCoordinate(a.price); }catch(e){ y = null; }
-    if(y == null || y < -10 || y > H + 10){
-      el.style.display = 'none';
-      return;
-    }
+    if(y == null || y < -10 || y > H + 10){ el.style.display = 'none'; return; }
 
     const pct = live ? ((a.price - live)/live)*100 : 0;
     const cls = pct > 0.005 ? 'pos' : pct < -0.005 ? 'neg' : 'zero';
@@ -1116,7 +1355,6 @@ function updateAlertLabels(){
     visible.push({ el, y });
   });
 
-  /* Collision avoidance — sort by Y, push down if overlapping */
   visible.sort((a, b) => a.y - b.y);
   const LABEL_H = 20;
   let lastY = -Infinity;
@@ -1131,205 +1369,328 @@ function updateAlertLabels(){
   });
 }
 
-/* Բոլոր հին կանչերը աշխատացնենք նոր ֆունկցիան */
-function updateAlertLabel(){ updateAlertLabels(); }
-
-/* ═══════════════ PANEL DEFS ═══════════════ */
-const PDEF = {
-/* OI — candles, price colors */
-oi:{ t:'OPEN INTEREST', i:'fa-chart-line', c:C.ACCENT,
-build(ch){ return { s: ch.addCandlestickSeries({
-upColor: C.UP, downColor: C.DN,
-borderUpColor: C.UP, borderDownColor: C.DN,
-wickUpColor: C.UP, wickDownColor: C.DN,
-borderVisible: false,
-priceFormat:{ type:'custom', formatter:fmtOI, minMove:0.01 },
-lastValueVisible: true, priceLineVisible: false
-}) }; },
-render(o,d){ o.s.setData(d.oi); }
-},
-oid:{ t:'OI DELTA', i:'fa-right-left', c:C.YELLOW,
-build(ch){ return { s: ch.addHistogramSeries({
-priceFormat:{ type:'volume' }, lastValueVisible:false, priceLineVisible:false
-}) }; },
-render(o,d){ o.s.setData(d.oid); }
-},
-/* B/S — fut histogram + spot histogram on same scale, both fully rebuilt on setData */
-bsd:{ t:'B/S DELTA', i:'fa-layer-group', c:C.UP,
-build(ch){
-const fut = ch.addHistogramSeries({
-priceFormat:{ type:'volume' }, priceScaleId:'bs',
-lastValueVisible:false, priceLineVisible:false
-});
-const spot = ch.addHistogramSeries({
-priceFormat:{ type:'volume' }, priceScaleId:'bs',
-lastValueVisible:false, priceLineVisible:false
-});
-/* Explicit margins so autoscale doesn't fight between the two histograms */
-ch.priceScale('bs').applyOptions({ scaleMargins:{ top:0.15, bottom:0.15 } });
-return { fut, spot };
-},
-render(o,d){ o.fut.setData(d.bsdFut); o.spot.setData(d.bsdSpot); }
-},
-// ★ ԱՎԵԼԱՑՐՈՒ ԱՅՍ ԲԼՈԿԸ ★
-pdelta:{ t:'PRICE DELTA', i:'fa-chart-column', c:C.UP,
-build(ch){ return { s: ch.addHistogramSeries({
-priceFormat:{ type:'custom', formatter:fmtP, minMove:1e-8 }, lastVisible:false, priceLineVisible:false
-}) }; },
-render(o,d){ o.s.setData(d.pdelta); }
-},
-lsr:{ t:'L/S RATIO', i:'fa-balance-scale', c:C.ACCENT,
-build(ch){ return { s: ch.addLineSeries({
-color:C.ACCENT, lineWidth:2, lastValueVisible:true, priceLineVisible:true, priceLineColor: C.UP,
-priceFormat:{ type:'price', precision:3, minMove:0.001 }
-}) }; },
-render(o,d){ o.s.setData(d.lsr); }
-},
-rsi:{ t:'RSI (14)', i:'fa-wave-square', c:C.RSI,
-build(ch){
-const s = ch.addLineSeries({
-color:C.RSI, lastValueVisible:true, priceLineVisible:true, priceLineColor: C.UP,
-priceFormat:{ type:'price', precision:2, minMove:0.01 }
-});
-s.createPriceLine({ price:70, color:'rgba(99,102,241,0.22)', lineStyle:2, axisLabelVisible:false });
-s.createPriceLine({ price:30, color:'rgba(99,102,241,0.22)', lineStyle:2, axisLabelVisible:false });
-return { s };
-},
-render(o,d){ o.s.setData(d.rsi); }
-}
-};
-
-function addPanel(type, opts={}){
-if(!PDEF[type] || S.panels[type]) return;
-const def = PDEF[type];
-const el = document.createElement('div');
-el.className = 'pnl extra';
-el.id = 'p-'+type;
-el.innerHTML = `
-     <div class="rz" data-rz></div>
-     <div class="pnl-hd">
-       <div class="pnl-ttl"><i class="fa-solid ${def.i}" style="color:${def.c}"></i><span>${def.t}</span></div>
-       <div class="pnl-acts">
-         <button data-mv="-1" title="Up"><i class="fa-solid fa-chevron-up"></i></button>
-         <button data-mv="1" title="Down"><i class="fa-solid fa-chevron-down"></i></button>
-         <button data-del class="del" title="Close"><i class="fa-solid fa-xmark"></i></button>
-       </div>
-     </div>
-     <div class="pnl-body"><div class="lw" id="c-${type}"></div></div>
-   `;
-$('#stack').appendChild(el);
-/* Ensure physical line stays on top after DOM insert */
-const xh = document.getElementById('xh-line');
-const xl = document.getElementById('xh-label');
-if(xh) $('#stack').appendChild(xh);
-if(xl) $('#stack').appendChild(xl);
-
-const container = el.querySelector('.lw');
-const ch = mkChart(container, {
-margins:{ top:0.15, bottom:0.15 },
-timeAxis:false,
-hideHzLabel:true
-});
-const obj = def.build(ch);
-S.charts[type] = ch;
-S.panels[type] = { type, def, ch, obj, el, container };
-
-const ro = new ResizeObserver(() => {
-const w = Math.max(1, container.clientWidth);
-const h = Math.max(1, container.clientHeight);
-try { ch.applyOptions({ width:w, height:h }); }catch(e){}
-});
-ro.observe(container);
-S.panels[type]._ro = ro;
-
-el.querySelector('[data-del]').addEventListener('click', ()=>removePanel(type));
-el.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', ()=>movePanel(type, +b.dataset.mv)));
-setupRz(el.querySelector('[data-rz]'), el);
-
-if(!opts.silent) S.order.push(type);
-if(opts.height) el.style.height = opts.height+'px';
-
-hookTimeScale(ch);
-XH.hook(ch, type);
-applyMainRange(ch);
-
-setTimeout(() => {
-renderPanel(type);
-applyMainRange(ch);
-}, 30);
-
-const mi = document.querySelector(`#mi [data-panel="${type}"]`);
-if(mi) mi.classList.add('on');
-if(!opts.silent){ saveLayout(); toast(def.t+' opened'); }
+function updateAlertLabel(){
+  updateAlertLabels();
 }
 
-function removePanel(type){
-const p = S.panels[type];
-if(!p) return;
-try{ p._ro && p._ro.disconnect(); }catch(e){}
-try{ p.ch.remove(); }catch(e){}
-p.el.remove();
-delete S.charts[type];
-delete S.panels[type];
-S.order = S.order.filter(x => x !== type);
-saveLayout();
-toast(PDEF[type].t+' closed');
-const mi = document.querySelector(`#mi [data-panel="${type}"]`);
-if(mi) mi.classList.remove('on');
-setTimeout(syncAllPanelsToMain, 30);
+/* ═══════════════ NATIVE PANE CONTROLLER (LWC v5) ═══════════════ */
+/* ═══════════════ NATIVE PANE CONTROLLER (LWC v5) ═══════════════ */
+function fmtNum(v) {
+  if (v == null || !isFinite(v)) return '--';
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (a >= 1e4) return (v / 1e3).toFixed(1) + 'k';
+  if (a >= 100) return v.toFixed(1);
+  if (a >= 1) return v.toFixed(2);
+  return v.toFixed(4);
 }
 
-function togglePanel(type){
-if(S.panels[type]) removePanel(type);
-else addPanel(type);
-}
-
-
-
-function movePanel(type, dir){
-const i = S.order.indexOf(type);
-if(i<0) return;
-const n = i+dir;
-if(n<0 || n>=S.order.length) return;
-[S.order[i], S.order[n]] = [S.order[n], S.order[i]];
-const st = $('#stack');
-S.order.forEach(t=>{
-const e = document.getElementById('p-'+t);
-if(e) st.appendChild(e);
+const candleOpts = (upC, downC) => ({
+  upColor: upC, downColor: downC, borderVisible: false, wickUpColor: upC, wickDownColor: downC,
+  priceLineVisible: false, lastValueVisible: true,
+  priceFormat: { type: 'custom', formatter: fmtNum, minMove: 0.0001 }
 });
-const xh = document.getElementById('xh-line');
-const xl = document.getElementById('xh-label');
-if(xh) st.appendChild(xh);
-if(xl) st.appendChild(xl);
-saveLayout();
+
+function getNextPaneIndex() {
+  return S.chart.panes().length;
 }
 
-function setupRz(handle, panel){
-let sy=0, sh=0, act=false, pid=null;
-const onDown = e => {
-act=true; sy=e.clientY; sh=panel.clientHeight; pid=e.pointerId;
-try{ handle.setPointerCapture(pid); }catch(err){}
-handle.style.background='rgba(0,255,213,0.2)';
-e.preventDefault();
-};
-const onMove = e => {
-if(!act || e.pointerId!==pid) return;
-const d = sy-e.clientY;
-const h = Math.max(50, Math.min(sh+d, window.innerHeight-160));
-panel.style.height = h+'px';
-};
-const onUp = () => {
-if(!act) return;
-act=false;
-try{ handle.releasePointerCapture(pid); }catch(err){}
-handle.style.background=''; pid=null;
-saveLayout();
-};
-handle.addEventListener('pointerdown', onDown);
-handle.addEventListener('pointermove', onMove);
-handle.addEventListener('pointerup', onUp);
-handle.addEventListener('pointercancel', onUp);
+let _maximizedPaneIdx = null;
+
+function toggleMaximizePane(paneIdx) {
+  if (!S.chart) return;
+  const panes = S.chart.panes();
+  if (paneIdx < 0 || paneIdx >= panes.length) return;
+
+  const table = S.chart.chartElement().querySelector('table');
+  if (!table || table.rows.length < 2) return;
+
+  // Վերջին տողը միշտ TimeScale-ն է (ներքևում)
+  const timeScaleTr = table.rows[table.rows.length - 1];
+  const targetTr = panes[paneIdx].getHTMLElement();
+
+  if (_maximizedPaneIdx === paneIdx) {
+    // 1. RESTORE: բոլոր պանելներն ու separator-ները վերադառնում են
+    for (let i = 0; i < table.rows.length; i++) {
+      table.rows[i].style.display = '';
+    }
+    panes.forEach((p, idx) => {
+      p.setStretchFactor(idx === 0 ? 4 : 2);
+    });
+    _maximizedPaneIdx = null;
+    toast('Restored all panes');
+  } else {
+    // 2. MAXIMIZE: ընտրված պանելը լցնում է ամբողջ բարձրությունը, TimeScale-ը մնում է ներքևում
+    panes.forEach((p, idx) => {
+      p.setStretchFactor(idx === paneIdx ? 1000 : 0.001);
+    });
+    for (let i = 0; i < table.rows.length; i++) {
+      const r = table.rows[i];
+      if (r === targetTr || r === timeScaleTr) {
+        r.style.display = '';
+      } else {
+        r.style.display = 'none';
+      }
+    }
+    _maximizedPaneIdx = paneIdx;
+    toast('Maximized pane');
+  }
+
+  // Կենտրոնացում. AutoScale + առողջ 15% Margins (High վերևում, Low ներքևում, գրաֆիկը մեջտեղում)
+  try {
+    S.chart.priceScale('right', paneIdx).applyOptions({
+      autoScale: true,
+      scaleMargins: { top: 0.15, bottom: 0.15 }
+    });
+  } catch(e){}
+
+  // LWC layout-ին ստիպում ենք միանգամից հարմարեցնել չափսերը (առանց դատարկ տեղ թողնելու)
+  const ct = document.getElementById('c-main');
+  if (ct) {
+    const origW = ct.style.width;
+    ct.style.width = (ct.clientWidth - 1) + 'px';
+    requestAnimationFrame(() => {
+      ct.style.width = origW || '100%';
+    });
+  }
+  drawVP();
 }
+
+function attachPaneToolbar(type, paneIdx) {
+  try {
+    const pane = S.chart.panes()[paneIdx];
+    if (!pane) return;
+    const tr = pane.getHTMLElement();
+    if (!tr) return;
+    const targetDiv = tr.children[1]?.firstElementChild || tr.children[1] || tr;
+    if (!targetDiv) return;
+
+    let tb = targetDiv.querySelector('.pane-tb-' + type);
+    if (tb) tb.remove();
+
+    tb = document.createElement('div');
+    tb.className = 'pane-tb-' + type;
+    tb.style.cssText = 'position:absolute;top:4px;left:8px;z-index:25;display:flex;align-items:center;gap:3px;background:rgba(17,20,27,0.85);backdrop-filter:blur(4px);padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.08);pointer-events:auto;user-select:none;font-family:"JetBrains Mono",monospace;font-size:9px;color:#9ca0a9;';
+
+    const titleMap = {
+      oi: 'AGG OI', oid: 'AGG OI Δ', nl: 'NET LONG', ns: 'NET SHORT',
+      ndc: 'NET Δ CANDLES', nd: 'NET Δ', bsd: 'B/S Δ', pdelta: 'PRICE Δ',
+      lsr: 'L/S RATIO', rsi: 'RSI (14)'
+    };
+
+    tb.innerHTML = `
+      <span style="font-weight:700;color:#e6e7ea;margin-right:4px;">${titleMap[type] || type.toUpperCase()}</span>
+      <button class="ptb-btn ptb-up" title="Move Up" style="background:transparent;border:none;color:#9ca0a9;cursor:pointer;padding:1px 3px;font-size:9px;line-height:1;border-radius:2px;">▲</button>
+      <button class="ptb-btn ptb-dn" title="Move Down" style="background:transparent;border:none;color:#9ca0a9;cursor:pointer;padding:1px 3px;font-size:9px;line-height:1;border-radius:2px;">▼</button>
+      <button class="ptb-btn ptb-fs" title="Maximize / Restore (Double-Click)" style="background:transparent;border:none;color:#ffd60a;cursor:pointer;padding:1px 3px;font-size:10px;line-height:1;border-radius:2px;">⛶</button>
+      <button class="ptb-btn ptb-x" title="Close" style="background:transparent;border:none;color:#ff8a87;cursor:pointer;padding:1px 3px;font-size:9px;line-height:1;border-radius:2px;margin-left:2px;">✕</button>
+    `;
+
+    tb.querySelector('.ptb-up').onclick = (e) => { e.stopPropagation(); movePanel(type, -1); };
+    tb.querySelector('.ptb-dn').onclick = (e) => { e.stopPropagation(); movePanel(type, 1); };
+    tb.querySelector('.ptb-fs').onclick = (e) => { e.stopPropagation(); toggleMaximizePane(pane.paneIndex()); };
+    tb.querySelector('.ptb-x').onclick = (e) => { e.stopPropagation(); removePanel(type); };
+
+    targetDiv.appendChild(tb);
+
+    // Double-click on pane area: Maximize / Restore
+    if (!targetDiv._dcHooked) {
+      targetDiv._dcHooked = true;
+      targetDiv.addEventListener('dblclick', (e) => {
+        const rc = targetDiv.getBoundingClientRect();
+        if (e.clientX < rc.right - 72) {
+          e.preventDefault(); e.stopPropagation();
+          toggleMaximizePane(pane.paneIndex());
+        }
+      });
+    }
+  } catch(e) {}
+}
+
+// Մաքրում է հին ուրվական toolbars-ները, որ ✕-ը երբեք չլռվի
+function updateAllPaneToolbars() {
+  if (!S.chart) return;
+  document.querySelectorAll('[class*="pane-tb-"]').forEach(el => el.remove());
+  for (const [type, panelData] of S.activePanels.entries()) {
+    if (panelData.seriesList && panelData.seriesList.length) {
+      try {
+        const idx = panelData.seriesList[0].getPane().paneIndex();
+        attachPaneToolbar(type, idx);
+      } catch(e){}
+    }
+  }
+}
+
+function addPanel(type, opts = {}) {
+  if (S.activePanels.has(type) || !S.chart) return;
+  const targetPane = opts.paneIndex !== undefined ? opts.paneIndex : getNextPaneIndex();
+  const up = C.UP, down = C.DN;
+  const list = [];
+
+  switch(type) {
+    case 'oi': {
+      const upOI = '#ffd60a', dnOI = '#a855f7';
+      const s = S.chart.addSeries(LWC.CandlestickSeries, {
+        upColor: upOI, downColor: dnOI, borderVisible: false,
+        wickUpColor: upOI, wickDownColor: dnOI,
+        priceLineVisible: false, lastValueVisible: true,
+        priceFormat: { type: 'custom', formatter: fmtNum, minMove: 0.0001 },
+        title: ''
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'oid': {
+      const s = S.chart.addSeries(LWC.HistogramSeries, {
+        title: '', priceFormat: { type: 'volume' }, lastValueVisible: true, priceLineVisible: false
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'nl': {
+      const s = S.chart.addSeries(LWC.CandlestickSeries, {
+        ...candleOpts(up, down), title: ''
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'ns': {
+      const s = S.chart.addSeries(LWC.CandlestickSeries, {
+        ...candleOpts(up, down), title: ''
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'ndc': {
+      const s = S.chart.addSeries(LWC.CandlestickSeries, {
+        ...candleOpts(up, down), title: ''
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'nd': {
+      const s = S.chart.addSeries(LWC.HistogramSeries, {
+        title: '', priceFormat: { type: 'custom', formatter: fmtNum, minMove: 0.0001 },
+        lastValueVisible: true, priceLineVisible: false
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'bsd': {
+      const fut = S.chart.addSeries(LWC.HistogramSeries, {
+        title: '', priceFormat: { type: 'volume' }, priceScaleId: 'bs', lastValueVisible: true, priceLineVisible: false
+      }, targetPane);
+      const spot = S.chart.addSeries(LWC.HistogramSeries, {
+        title: '', priceFormat: { type: 'volume' }, priceScaleId: 'bs', lastValueVisible: true, priceLineVisible: false
+      }, targetPane);
+      S.chart.priceScale('bs', targetPane).applyOptions({ scaleMargins: { top: 0.15, bottom: 0.15 } });
+      list.push(fut, spot);
+      break;
+    }
+    case 'pdelta': {
+      const s = S.chart.addSeries(LWC.HistogramSeries, {
+        title: '', priceFormat: { type: 'custom', formatter: fmtP, minMove: 1e-8 }, lastValueVisible: true, priceLineVisible: false
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'lsr': {
+      const s = S.chart.addSeries(LWC.LineSeries, {
+        title: '', color: C.ACCENT, lineWidth: 2, lastValueVisible: true, priceLineVisible: false,
+        priceFormat: { type: 'price', precision: 3, minMove: 0.001 }
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+    case 'rsi': {
+      const s = S.chart.addSeries(LWC.LineSeries, {
+        title: '', color: C.RSI, lastValueVisible: true, priceLineVisible: false,
+        priceFormat: { type: 'price', precision: 2, minMove: 0.01 }
+      }, targetPane);
+      list.push(s);
+      break;
+    }
+  }
+
+  const paneObj = S.chart.panes()[targetPane];
+  if (paneObj) paneObj.setStretchFactor(2);
+
+  S.activePanels.set(type, { seriesList: list });
+  if (!opts.silent && !S.order.includes(type)) S.order.push(type);
+
+  const mi = document.querySelector(`#mi [data-panel="${type}"]`);
+  if (mi) mi.classList.add('on');
+
+  renderPanel(type);
+  setTimeout(() => attachPaneToolbar(type, targetPane), 80);
+  if (!opts.silent) { saveLayout(); toast(type.toUpperCase() + ' opened'); }
+}
+
+function removePanel(type) {
+  const p = S.activePanels.get(type);
+  if (!p || !S.chart) return;
+  
+  // 1. Հեռացնել series-ները
+  for (const s of p.seriesList) {
+    try { S.chart.removeSeries(s); } catch(e){}
+  }
+  
+  // 2. Անմիջապես ջնջել DOM toolbar-ը
+  document.querySelectorAll('.pane-tb-' + type).forEach(el => el.remove());
+
+  S.activePanels.delete(type);
+  S.order = S.order.filter(x => x !== type);
+
+  if (_maximizedPaneIdx !== null) {
+    const table = S.chart.chartElement().querySelector('table');
+    if (table) {
+      for (let r of table.rows) r.style.display = '';
+    }
+    _maximizedPaneIdx = null;
+  }
+
+  const mi = document.querySelector(`#mi [data-panel="${type}"]`);
+  if (mi) mi.classList.remove('on');
+  saveLayout();
+  toast(type.toUpperCase() + ' closed');
+
+  // 3. Անմիջապես թարմացնել մնացած բոլոր պանելների կոճակները
+  setTimeout(updateAllPaneToolbars, 80);
+}
+
+function togglePanel(type) {
+  if (S.activePanels.has(type)) removePanel(type);
+  else addPanel(type);
+}
+
+function movePanel(type, dir) {
+  const p = S.activePanels.get(type);
+  if (!p || !S.chart || !p.seriesList.length) return;
+  const curIdx = p.seriesList[0].getPane().paneIndex();
+  const targetIdx = curIdx + dir;
+  if (targetIdx <= 0 || targetIdx >= S.chart.panes().length) return;
+  try {
+    S.chart.swapPanes(curIdx, targetIdx);
+    const orderIdx = S.order.indexOf(type);
+    if (orderIdx >= 0) {
+      const newOrderIdx = orderIdx + dir;
+      if (newOrderIdx >= 0 && newOrderIdx < S.order.length) {
+        const tmp = S.order[orderIdx];
+        S.order[orderIdx] = S.order[newOrderIdx];
+        S.order[newOrderIdx] = tmp;
+        saveLayout();
+      }
+    }
+    setTimeout(updateAllPaneToolbars, 80);
+  } catch(e) {}
+}
+
+// Գլոբալ հասանելիություն՝ ReferenceError-ը բացառելու համար
+window.addPanel = addPanel;
+window.removePanel = removePanel;
+window.togglePanel = togglePanel;
+window.movePanel = movePanel;
+window.toggleMaximizePane = toggleMaximizePane;
 
 /* ═══════════════ DATA BUILDERS ═══════════════ */
 function buildOIMap(){
@@ -1450,134 +1811,213 @@ return out;
 
 /* renderPanel — set data with time-scale propagation suppressed.
     This prevents B/S-scatter bug when setData triggers internal range change. */
-function renderPanel(type){
-const p = S.panels[type];
-if(!p) return;
-const d = {
-oi: buildOICandles(),
-oid: buildOID(),
-bsdFut: buildBSDFut(), bsdSpot: buildBSDSpot(),
-pdelta: buildPDelta(), // ★ ԱՎԵԼԱՑՐՈՒ ԱՅՍ ՏՈՂԸ ★
-lsr: buildLSR(), rsi: buildRSI()
-};
-const wasSyncing = S._syncing;
-S._syncing = true;
-try {
-try{ p.def.render(p.obj, d); }catch(e){ console.warn(type, e); }
-} finally {
-S._syncing = wasSyncing;
-}
+/* ═══════════════ RENDER PANEL (LWC v5 Native Panes) ═══════════════ */
+function renderPanel(type) {
+  const p = S.activePanels.get(type);
+  if (!p || !p.seriesList.length || !S.prices.length) return;
+  const tfSecVal = tfSec(S.tf);
+  const netRows = computeNetBars(S.prices, S.oiMap, tfSecVal);
+
+  switch(type) {
+    case 'oi': {
+      const mOI = buildAggOiCandles(S.prices, S.oiMap, tfSecVal);
+      const data = S.prices.map(b => {
+        const c = mOI.get(b.time);
+        return c ? { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close } : { time: b.time };
+      });
+      p.seriesList[0].setData(data);
+      break;
+    }
+    case 'oid': {
+      const mOI = buildAggOiCandles(S.prices, S.oiMap, tfSecVal);
+      let prev = null;
+      const data = S.prices.map(b => {
+        const c = mOI.get(b.time);
+        if (!c) return { time: b.time };
+        if (prev === null) { prev = c.close; return { time: b.time, value: 0, color: '#6b7280' }; }
+        const d = c.close - prev;
+        prev = c.close;
+        return { time: b.time, value: d, color: d >= 0 ? C.YELLOW : C.DN };
+      });
+      p.seriesList[0].setData(data);
+      break;
+    }
+    case 'nl': {
+      const mNL = buildNetCumulativeMetric(netRows, 'nl', tfSecVal);
+      p.seriesList[0].setData(S.prices.map(b => {
+        const c = mNL.get(b.time);
+        return c ? { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close } : { time: b.time };
+      }));
+      break;
+    }
+    case 'ns': {
+      const mNS = buildNetCumulativeMetric(netRows, 'ns', tfSecVal);
+      p.seriesList[0].setData(S.prices.map(b => {
+        const c = mNS.get(b.time);
+        return c ? { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close } : { time: b.time };
+      }));
+      break;
+    }
+    case 'ndc': {
+      const mND = buildNetCumulativeMetric(netRows, 'nd', tfSecVal);
+      p.seriesList[0].setData(S.prices.map(b => {
+        const c = mND.get(b.time);
+        return c ? { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close } : { time: b.time };
+      }));
+      break;
+    }
+    case 'nd': {
+      const mND = buildNetCumulativeMetric(netRows, 'nd', tfSecVal);
+      p.seriesList[0].setData(S.prices.map(b => {
+        const c = mND.get(b.time);
+        if (!c) return { time: b.time };
+        const d = c.close - c.open;
+        return { time: b.time, value: d, color: d >= 0 ? DELTA_POS : DELTA_NEG };
+      }));
+      break;
+    }
+    case 'bsd': {
+      p.seriesList[0].setData(buildBSDFut());
+      p.seriesList[1].setData(buildBSDSpot());
+      break;
+    }
+    case 'pdelta': {
+      p.seriesList[0].setData(buildPDelta());
+      break;
+    }
+    case 'lsr': {
+      p.seriesList[0].setData(buildLSR());
+      break;
+    }
+    case 'rsi': {
+      p.seriesList[0].setData(buildRSI());
+      break;
+    }
+  }
 }
 
-function renderAllPanels(){
-/* Suppress time-scale propagation across the entire batch */
-const wasSyncing = S._syncing;
-S._syncing = true;
-try {
-S.order.forEach(renderPanel);
-} finally {
-S._syncing = wasSyncing;
-}
+let _panelsRaf = 0;
+function scheduleRenderAllPanels() {
+  if (_panelsRaf) return;
+  _panelsRaf = requestAnimationFrame(() => {
+    _panelsRaf = 0;
+    renderAllPanels();
+  });
 }
 
-/* ═══════════════ VOLUME PROFILE ═══════════════ */
+function renderAllPanels() {
+  for (const type of S.activePanels.keys()) {
+    renderPanel(type);
+  }
+}
+
+/* ═══════════════ VOLUME PROFILE (Event-Driven · 0% Idle CPU) ═══════════════ */
+/* ═══════════════ VOLUME PROFILE (Event-Driven · 0% Idle CPU) ═══════════════ */
+let _vpRaf = 0;
+function scheduleVP() {
+  if (!S.vp.en || _vpRaf) return;
+  _vpRaf = requestAnimationFrame(() => {
+    _vpRaf = 0;
+    if (S.vp.en && S.charts.main && S.series.candle && S.prices.length) drawVP();
+  });
+}
+
+/* ═══════════════ VOLUME PROFILE (ORIGINAL 1:1) ═══════════════ */
 function initVP(){
-const cv = $('#vpc');
-S.vp.cv = cv;
-S.vp.ctx = cv.getContext('2d');
-const resize = () => {
-const st = $('#c-main');
-const dpr = window.devicePixelRatio || 1;
-cv.width = Math.round(st.clientWidth * dpr);
-cv.height = Math.round(st.clientHeight * dpr);
-cv.style.width = st.clientWidth + 'px';
-cv.style.height = st.clientHeight + 'px';
-S.vp.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-S.vp.lastKey = '';
-};
-window.addEventListener('resize', resize);
-if (window.ResizeObserver) new ResizeObserver(resize).observe($('#c-main'));
-setTimeout(resize, 80);
-const loop = () => {
-if(S.vp.en && S.charts.main && S.series.candle && S.prices.length) drawVP();
-requestAnimationFrame(loop);
-};
-requestAnimationFrame(loop);
+  const cv = $('#vpc');
+  S.vp.cv = cv;
+  S.vp.ctx = cv.getContext('2d');
+  const resize = () => {
+    const st = $('#c-main');
+    if (!st) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(st.clientWidth * dpr);
+    cv.height = Math.round(st.clientHeight * dpr);
+    cv.style.width = st.clientWidth + 'px';
+    cv.style.height = st.clientHeight + 'px';
+    S.vp.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S.vp.lastKey = '';
+    drawVP();
+  };
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe($('#c-main'));
+  setTimeout(resize, 80);
 }
 
 function drawVP(){
-const vp = S.vp;
-if(!vp.ctx || !S.prices.length) return;
-const cv = vp.cv, ctx = vp.ctx;
-const W = cv.clientWidth, H = cv.clientHeight;
-ctx.clearRect(0,0,W,H);
-const vr = S.charts.main.timeScale().getVisibleRange();
-if(!vr) return;
-const vis = S.prices.filter(p => p.time >= vr.from && p.time <= vr.to);
-if(vis.length < 3) return;
-const minP = Math.min(...vis.map(c => c.low));
-const maxP = Math.max(...vis.map(c => c.high));
-const range = maxP - minP;
-if(range <= 0) return;
-const buckets = Math.max(50, Math.min(200, Math.floor(H/3)));
-const bucket = range/buckets;
-const hist = new Array(buckets).fill(0);
-vis.forEach(c => {
-const lo = c.low, hi = c.high, tp = (hi+lo+c.close)/3, cR = hi-lo;
-if(cR<=0){
-const b = Math.min(buckets-1, Math.max(0, Math.floor((c.close-minP)/bucket)));
-hist[b] += c.volume; return;
-}
-const b1 = Math.max(0, Math.floor((lo-minP)/bucket));
-const b2 = Math.min(buckets-1, Math.floor((hi-minP)/bucket));
-let totalW = 0; const weights = [];
-for(let b=b1;b<=b2;b++){
-const center = minP+(b+0.5)*bucket;
-const dist = Math.abs(center-tp)/(cR/2);
-const w = Math.max(0.05, 1-Math.min(1,dist));
-weights.push(w); totalW+=w;
-}
-if(totalW<=0) return;
-for(let i=0;i<weights.length;i++) hist[b1+i]+=c.volume*(weights[i]/totalW);
-});
-const maxV = Math.max(...hist);
-if(maxV <= 0) return;
-let poc = 0;
-for(let i=1;i<buckets;i++) if(hist[i] > hist[poc]) poc = i;
-const rightEdge = W - vp.offR;
-const s = S.series.candle;
-for(let i=0;i<buckets;i++){
-const lowP = minP+i*bucket;
-const highP = lowP+bucket;
-let yT, yB;
-try{
-yT = s.priceToCoordinate(highP);
-yB = s.priceToCoordinate(lowP);
-}catch(e){ continue; }
-if(yT == null || yB == null) continue;
-const y = Math.min(yT,yB);
-const h = Math.max(1, Math.abs(yB-yT)-1);
-if(y+h<0 || y>H) continue;
-const intensity = hist[i]/maxV;
-const len = intensity * vp.w;
-const alpha = 0.22 + intensity*0.68;
-ctx.fillStyle = `rgba(0,255,213,${alpha})`;
-ctx.fillRect(0, y, len, h);
-}
-const pocPrice = minP + poc*bucket + bucket/2;
-let pocY;
-try{ pocY = s.priceToCoordinate(pocPrice); }catch(e){ pocY=null; }
-if(pocY != null){
-ctx.strokeStyle = 'rgba(255,214,10,0.5)';
-ctx.lineWidth = 1;
-ctx.setLineDash([4,4]);
-ctx.beginPath(); ctx.moveTo(0,pocY); ctx.lineTo(rightEdge,pocY); ctx.stroke();
-ctx.setLineDash([]);
-ctx.font = '9px JetBrains Mono, monospace';
-ctx.fillStyle = 'rgba(255,214,10,0.7)';
-ctx.textAlign = 'right';
-ctx.fillText('POC '+fmtP(pocPrice), rightEdge-2, pocY-3);
-}
+  const vp = S.vp;
+  if(!vp.ctx || !S.prices.length || !S.charts.main) return;
+  const cv = vp.cv, ctx = vp.ctx;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  let vr = null;
+  try { vr = S.charts.main.timeScale().getVisibleRange(); } catch(e){}
+  if(!vr) return;
+  const vis = S.prices.filter(p => p.time >= vr.from && p.time <= vr.to);
+  if(vis.length < 3) return;
+  const minP = Math.min(...vis.map(c => c.low));
+  const maxP = Math.max(...vis.map(c => c.high));
+  const range = maxP - minP;
+  if(range <= 0) return;
+  const buckets = Math.max(50, Math.min(200, Math.floor(H/3)));
+  const bucket = range/buckets;
+  const hist = new Array(buckets).fill(0);
+  vis.forEach(c => {
+    const lo = c.low, hi = c.high, tp = (hi+lo+c.close)/3, cR = hi-lo;
+    if(cR<=0){
+      const b = Math.min(buckets-1, Math.max(0, Math.floor((c.close-minP)/bucket)));
+      hist[b] += c.volume; return;
+    }
+    const b1 = Math.max(0, Math.floor((lo-minP)/bucket));
+    const b2 = Math.min(buckets-1, Math.floor((hi-minP)/bucket));
+    let totalW = 0; const weights = [];
+    for(let b=b1;b<=b2;b++){
+      const center = minP+(b+0.5)*bucket;
+      const dist = Math.abs(center-tp)/(cR/2);
+      const w = Math.max(0.05, 1-Math.min(1,dist));
+      weights.push(w); totalW+=w;
+    }
+    if(totalW<=0) return;
+    for(let i=0;i<weights.length;i++) hist[b1+i]+=c.volume*(weights[i]/totalW);
+  });
+  const maxV = Math.max(...hist);
+  if(maxV <= 0) return;
+  let poc = 0;
+  for(let i=1;i<buckets;i++) if(hist[i] > hist[poc]) poc = i;
+  const rightEdge = W - vp.offR;
+  const s = S.series.candle;
+  for(let i=0;i<buckets;i++){
+    const lowP = minP+i*bucket;
+    const highP = lowP+bucket;
+    let yT, yB;
+    try{
+      yT = s.priceToCoordinate(highP);
+      yB = s.priceToCoordinate(lowP);
+    }catch(e){ continue; }
+    if(yT == null || yB == null) continue;
+    const y = Math.min(yT,yB);
+    const h = Math.max(1, Math.abs(yB-yT)-1);
+    if(y+h<0 || y>H) continue;
+    const intensity = hist[i]/maxV;
+    const len = intensity * vp.w;
+    const alpha = 0.22 + intensity*0.68;
+    ctx.fillStyle = `rgba(0,255,213,${alpha})`;
+    ctx.fillRect(0, y, len, h);
+  }
+  const pocPrice = minP + poc*bucket + bucket/2;
+  let pocY;
+  try{ pocY = s.priceToCoordinate(pocPrice); }catch(e){ pocY=null; }
+  if(pocY != null){
+    ctx.strokeStyle = 'rgba(255,214,10,0.5)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0,pocY); ctx.lineTo(rightEdge,pocY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(255,214,10,0.7)';
+    ctx.textAlign = 'right';
+    ctx.fillText('POC '+fmtP(pocPrice), rightEdge-2, pocY-3);
+  }
 }
 
 function toggleVP(){
@@ -1648,28 +2088,18 @@ S._ready = true;
 load(false);
 
 // 4. OI և LSR քաշում ենք ՖՈՆՈՒՄ (500-ական կտորներով), մինչև հասնենք մոմիկների սկզբին (kl[0][0])
+// 4. Aggregated OI (Binance + Bybit + OKX) և LSR քաշում ենք ՖՈՆՈՒՄ
 Promise.all([
-  fetchAllOI(tf, kl[0][0]).catch(()=>[]),
-  fetchAllLSR(tf, kl[0][0]).catch(()=>[])
-]).then(([oi, lsr]) => {
-  // Երբ ֆոնային քաշումը ավարտվի, ստուգում ենք, որ օգտատերը չի փոխել սիմվոլը կամ TF-ը
-  if(sym !== S.symbol || tf !== S.tf) return;
+  fetchAggregatedOI(sym, kl[0][0], Date.now() + 3 * BASE_5M).catch(() => new Map()),
+  fetchAllLSR(tf, kl[0][0]).catch(() => [])
+]).then(([aggOiMap, lsr]) => {
+  if (sym !== S.symbol || tf !== S.tf) return;
   
-  S.oiRaw = oi.slice().sort((a,b)=>a.timestamp-b.timestamp);
-  S.lsrRaw = lsr.slice().sort((a,b)=>a.timestamp-b.timestamp);
+  S.oiMap = aggOiMap;
+  S.lsrRaw = lsr.slice().sort((a,b) => a.timestamp - b.timestamp);
   
-  // Թարմացնում ենք պանելները նոր եկած տվյալներով
-  S._syncing = true;
-  try {
-    if(S.panels.oi) renderPanel('oi');
-    if(S.panels.oid) renderPanel('oid');
-    if(S.panels.lsr) renderPanel('lsr');
-    if(S.panels.rsi) renderPanel('rsi');
-  } finally {
-    S._syncing = false;
-  }
-  syncAllPanelsToMain();
-}).catch(e => console.warn('BG OI/LSR fetch failed:', e));
+  renderAllPanels();
+}).catch(e => console.warn('BG Agg OI fetch failed:', e));
 
 }catch(e){
   console.error(e);
@@ -1714,93 +2144,74 @@ return all;
 }
 
 /* ───── loadHistory — the critical part ───── */
-async function loadHistory(chunks = 2){
-if(S.loadingHist || S.noMore || !S.oldestTime || !S._ready) return;
+/* ═══════════════ FAST SMOOTH PRICE + VOLUME PAGINATION ═══════════════ */
+/* ═══════════════ FAST SMOOTH PRICE + VOLUME PAGINATION ═══════════════ */
+async function loadOlderBars() {
+  if (S.loadingHist || S.noMore || !S.oldestTime || !S._ready) return;
+  S.loadingHist = true;
 
-S.loadingHist = true;
-_cancelAutoAnim();
+  const sym = S.symbol, tf = S.tf;
+  const end = S.oldestTime - 1;
+  const limit = 1000;
+  const u = `${CFG.rest}/klines?symbol=${sym}&interval=${tf}&limit=${limit}&endTime=${end}`;
 
-const sym = S.symbol, tf = S.tf;
-try{
-const batchBars = Math.min(chunks * 500, 1500);
-const end = S.oldestTime - 1;
-const [kl, spot] = await Promise.all([
-  get(`${CFG.rest}/klines?symbol=${sym}&interval=${tf}&limit=${batchBars}&endTime=${end}`),
-  fetchSpot(tf, Math.min(batchBars, 500), end).catch(()=>[])
-]);
-if(sym !== S.symbol || tf !== S.tf){ S.loadingHist = false; return; }
-if(!Array.isArray(kl) || !kl.length){ S.noMore = true; S.loadingHist = false; return; }
+  try {
+    const res = await fetch(u);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const kl = await res.json();
+    if (!Array.isArray(kl) || kl.length === 0) {
+      S.noMore = true;
+      return;
+    }
 
-const bars = kl.map(k => {
-  const vol = parseFloat(k[5]), tb = parseFloat(k[9]);
-  return { time: Math.floor(k[0]/1000), open:+k[1], high:+k[2], low:+k[3], close:+k[4], volume:vol, takerBuy:tb, takerSell:vol-tb };
-});
-bars.forEach(b => S.rawBars.set(b.time, b));
-(spot||[]).forEach(b => S.spotBars.set(b.time, b));
-S.oldestTime = kl[0][0];
+    const olderBars = kl.map(k => {
+      const vol = parseFloat(k[5]), tb = parseFloat(k[9]);
+      return { time: Math.floor(k[0]/1000), open:+k[1], high:+k[2], low:+k[3], close:+k[4], volume:vol, takerBuy:tb, takerSell:vol-tb };
+    });
 
-const [oi, lsr] = await Promise.all([
-  fetchAllOI(tf, kl[0][0]).catch(()=>[]),
-  fetchAllLSR(tf, kl[0][0]).catch(()=>[])
-]);
-if(sym !== S.symbol || tf !== S.tf){ S.loadingHist = false; return; }
-const om = new Map(S.oiRaw.map(o => [o.timestamp, o]));
-oi.forEach(o => om.set(o.timestamp, o));
-S.oiRaw = [...om.values()].sort((a,b)=>a.timestamp-b.timestamp);
-const lm = new Map(S.lsrRaw.map(o => [o.timestamp, o]));
-lsr.forEach(o => lm.set(o.timestamp, o));
-S.lsrRaw = [...lm.values()].sort((a,b)=>a.timestamp-b.timestamp);
-}catch(e){
-  console.warn('loadHistory fetch:', e);
-  S.loadingHist = false;
-  return;
-}
+    olderBars.forEach(b => S.rawBars.set(b.time, b));
+    S.oldestTime = kl[0][0];
 
-/* ★ RECAPTURE — fetch-ի ընթացքում user-ը կարող էր scroll անել,
-   ուստի capture-ը պետք ա ԼԻՆԻ ՀԵՆՑ ՀԻՄԱ, ոչ թե fetch-ից առաջ */
-const origLogical = S.charts.main.timeScale().getVisibleLogicalRange();
-const oldLen = S.prices.length;
+    // Capture current logical range before update
+    const origRange = S.charts.main.timeScale().getVisibleLogicalRange();
+    const oldLen = S.prices.length;
 
-/* ★ ՄԵԿ synchronous block — setData + restore, առանց paint-ի միջև */
-S._syncing = true;
-try{
-  /* Rebuild S.prices */
-  const raw = Array.from(S.rawBars.values()).sort((a,b)=>a.time-b.time);
-  S.prices = raw.map(b => ({...b}));
-  if(S.prices.length) S.livePrice = S.prices[S.prices.length-1].close;
+    const raw = Array.from(S.rawBars.values()).sort((a,b) => a.time - b.time);
+    S.prices = raw.map(b => ({ ...b }));
 
-  /* setData — այստեղ ա LWC-ն shift անում (աջ-եզր anchor) */
-  if(S.series.candle) S.series.candle.setData(S.prices);
-  if(S.series.volume) S.series.volume.setData(S.prices.map(p => ({ time:p.time, value:p.volume, color:C.VOL })));
-  if(S._autoS) S._autoS.setData(S.prices.map(p => ({ time:p.time, value:p.close })));
-  rebuildAlertLines();
+    // Update Price & Volume seamlessly
+    S.series.candle.setData(S.prices);
+    S.series.volume.setData(S.prices.map(p => ({ time: p.time, value: p.volume, color: C.VOL })));
+    if (S._autoS) S._autoS.setData(S.prices.map(p => ({ time: p.time, value: p.close })));
 
-  /* ★ RESTORE — ՆՈՒՅՆ block-ում, LWC-ն դեռ չի paint արել */
-  const newLen = S.prices.length;
-  const shift = newLen - oldLen;
-  if(origLogical && shift > 0){
-    try{
+    // Shift logical range smoothly so chart doesn't jump
+    const newLen = S.prices.length;
+    const shift = newLen - oldLen;
+    if (origRange && shift > 0) {
       S.charts.main.timeScale().setVisibleLogicalRange({
-        from: origLogical.from + shift,
-        to: origLogical.to + shift
+        from: origRange.from + shift,
+        to: origRange.to + shift
       });
-    }catch(e){}
+    }
+
+    // Refresh panels in background
+    scheduleRenderAllPanels();
+
+    // Fetch matching older OI in background without locking pagination
+    fetchAggregatedOI(sym, kl[0][0], end).then(olderOI => {
+      if (olderOI && olderOI.size) {
+        for (const [t, v] of olderOI) {
+          if (!S.oiMap.has(t)) S.oiMap.set(t, v);
+        }
+        scheduleRenderAllPanels();
+      }
+    }).catch(() => {});
+
+  } catch(e) {
+    console.warn('[loadOlderBars]', e);
+  } finally {
+    S.loadingHist = false;
   }
-}finally{
-  S._syncing = false;
-}
-
-/* Panels — առանձին block, չեն ազդում main chart-ի վրա */
-S._syncing = true;
-try{
-  S.order.forEach(renderPanel);
-  syncAllPanelsToMain();
-}finally{
-  S._syncing = false;
-}
-
-S.vp.lastKey = '';
-S.loadingHist = false;
 }
 
 function rebuild(){
@@ -2058,39 +2469,30 @@ saveSettings();
 }
 
 function upsert(bar){
-const last = S.prices[S.prices.length-1];
-if(!last || last.time < bar.time){ S.prices.push(bar); if(S.prices.length > 2000) S.prices.shift(); }
-else if(last.time === bar.time){ S.prices[S.prices.length-1] = bar; }
-else return;
-S.livePrice = bar.close;
+  const last = S.prices[S.prices.length-1];
+  if(!last || last.time < bar.time){ S.prices.push(bar); if(S.prices.length > 2000) S.prices.shift(); }
+  else if(last.time === bar.time){ S.prices[S.prices.length-1] = bar; }
+  else return;
+  S.livePrice = bar.close;
 
-/* Main chart — use update() for performance */
-S._syncing = true;
-try {
-try{ S.series.candle.update(bar); }catch(e){}
-try{ S.series.volume.update({ time:bar.time, value:bar.volume, color:C.VOL }); }catch(e){}
-if(S._autoS){ try{ S._autoS.update({ time:bar.time, value:bar.close }); }catch(e){} } 
-} finally {
-S._syncing = false;
+  // 1. Միայն թեթև update() ընթացիկ մոմիկի համար (0.01ms CPU, կարագի պես արագ)
+  try {
+    if(S.series.candle) S.series.candle.update(bar);
+    if(S.series.volume) S.series.volume.update({ time:bar.time, value:bar.volume, color:C.VOL });
+    if(S._autoS) S._autoS.update({ time:bar.time, value:bar.close });
+  } catch(e){}
+
+  updateHUD(bar.close, null);
+  checkAlerts(bar.close);
 }
 
-updateHUD(bar.close, null);
-checkAlerts(bar.close);
-updateAlertLabel();
-
-/* Panels — full setData rebuild (avoids any partial-update desync) */
-S._syncing = true;
-try {
-if(S.panels.oi) renderPanel('oi');
-if(S.panels.oid) renderPanel('oid');
-if(S.panels.bsd) renderPanel('bsd');
-if(S.panels.lsr) renderPanel('lsr');
-if(S.panels.rsi) renderPanel('rsi');
-} finally {
-S._syncing = false;
-}
-
-S.vp.lastKey = '';
+let _panelsTimeout = 0;
+function scheduleRenderAllPanels() {
+  if (_panelsTimeout) return;
+  _panelsTimeout = setTimeout(() => {
+    _panelsTimeout = 0;
+    renderAllPanels();
+  }, 350);
 }
 
 function updateHUD(p, ch){
@@ -2525,7 +2927,7 @@ function _snapMkChart(container, width, height, opts = {}) {
     crosshair: {
       mode: 0,
       vertLine: { color: 'transparent', width: 1, labelVisible: false },
-      horzLine: { color: 'rgba(255,255,255,0.22)', width: 1, style: 3, labelVisible: false, labelBackgroundColor: '#1c1f26' },
+      horzLine: { color: 'rgba(255,255,255,0.22)', width: 1, style: 2, labelVisible: false, labelBackgroundColor: '#1c1f26' },
     },
     timeScale: {
       timeVisible: true, secondsVisible: false,
@@ -2661,7 +3063,7 @@ async function generateSnapImage(opts = {}) {
     /* ─── 4. PANELS ─── */
     const PANEL_DEF = {
       oi: {
-        title: 'OPEN INTEREST', icon: 'chart-line', color: C.ACCENT,
+        title: '', icon: 'chart-line', color: C.ACCENT,
         build(ch) {
           return { s: ch.addCandlestickSeries({
             upColor: C.UP, downColor: C.DN, borderUpColor: C.UP, borderDownColor: C.DN,
@@ -2673,14 +3075,14 @@ async function generateSnapImage(opts = {}) {
         render(o, d) { o.s.setData(_snapBuildOICandles(d.bars, d.oiRaw, d.tf)); },
       },
       oid: {
-        title: 'OI DELTA', icon: 'right-left', color: C.YELLOW,
+        title: '', icon: 'right-left', color: C.YELLOW,
         build(ch) { return { s: ch.addHistogramSeries({
           priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false,
         }) }; },
         render(o, d) { o.s.setData(_snapBuildOID(d.bars, d.oiRaw, d.tf)); },
       },
       bsd: {
-        title: 'B/S DELTA', icon: 'layer-group', color: C.UP,
+        title: '', icon: 'layer-group', color: C.UP,
         build(ch) {
           const fut = ch.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'bs', lastValueVisible: false, priceLineVisible: false });
           const spot = ch.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'bs', lastValueVisible: false, priceLineVisible: false });
@@ -2694,7 +3096,7 @@ async function generateSnapImage(opts = {}) {
         
       },
       pdelta: {
-title: 'PRICE DELTA', icon: 'chart-column', color: C.UP,
+title: '', icon: 'chart-column', color: C.UP,
 build(ch) { return { s: ch.addHistogramSeries({
 priceFormat: { type: 'custom', formatter: fmtP, minMove: 1e-8 }, lastValueVisible: false, priceLineVisible: false,
 }) }; },
@@ -2885,48 +3287,82 @@ function setupPriceScaleCustomZoom() {
 }
 
 
-/* ═══════════════ CONTEXT MENU ═══════════════ */
+/* ═══════════════ CONTEXT MENU (with Invert Scale) ═══════════════ */
 function setupCtx(){
-const ct = $('#c-main'), menu = $('#ctx');
-let price = null;
-const open = (x,y)=>{
-menu.style.left = Math.min(x, window.innerWidth-190)+'px';
-menu.style.top = Math.min(y, window.innerHeight-130)+'px';
-menu.style.display = 'block';
-};
-const close = ()=>{ menu.style.display = 'none'; };
-ct.addEventListener('contextmenu', e => {
-e.preventDefault();
-const rc = ct.getBoundingClientRect();
-try{ price = S.series.candle.coordinateToPrice(e.clientY - rc.top); }catch(err){ price = null; }
-open(e.clientX, e.clientY);
-});
-let tmr = null;
-ct.addEventListener('touchstart', e => {
-if(e.touches.length !== 1) return;
-const t = e.touches[0];
-tmr = setTimeout(()=>{
-const rc = ct.getBoundingClientRect();
-try{ price = S.series.candle.coordinateToPrice(t.clientY - rc.top); }catch(err){ price = null; }
-open(t.clientX, t.clientY);
-}, 550);
-}, { passive:true });
-ct.addEventListener('touchend', ()=>clearTimeout(tmr));
-ct.addEventListener('touchmove', ()=>clearTimeout(tmr));
-document.addEventListener('mousedown', e => { if(menu.style.display==='block' && !menu.contains(e.target)) close(); });
-document.addEventListener('touchstart', e => { if(menu.style.display==='block' && !menu.contains(e.target)) close(); }, { passive:true });
-menu.addEventListener('click', e => {
-const a = e.target.closest('[data-a]')?.dataset.a;
-if(!a) return;
-close();
-if(a === 'price'){
-if(price == null){ toast('No price','e'); return; }
-let s = price.toPrecision(6);
-if(s.includes('.')) s = parseFloat(s).toString();
-navigator.clipboard.writeText(s).then(()=>toast('Copied: '+s));
-} else if(a === 'shot') copyShot();
-else if(a === 'save') saveShot();
-});
+  const ct = $('#c-main'), menu = $('#ctx');
+  let price = null;
+  let clickedPaneIdx = 0;
+
+  const open = (x, y) => {
+    menu.style.left = Math.min(x, window.innerWidth - 195) + 'px';
+    menu.style.top = Math.min(y, window.innerHeight - 150) + 'px';
+    menu.style.display = 'block';
+
+    // Update Invert Scale checkbox state for clicked pane
+    try {
+      const ps = S.chart.priceScale('right', clickedPaneIdx);
+      const isInv = ps.options().invertScale;
+      const chk = document.getElementById('ctx-invert-chk');
+      if (chk) chk.style.opacity = isInv ? '1' : '0';
+    } catch(e){}
+  };
+
+  const close = () => { menu.style.display = 'none'; };
+
+  ct.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const rc = ct.getBoundingClientRect();
+    try { price = S.series.candle.coordinateToPrice(e.clientY - rc.top); } catch(err) { price = null; }
+
+    // Detect which pane was right-clicked
+    clickedPaneIdx = 0;
+    if (S.chart) {
+      const panes = S.chart.panes();
+      for (let i = 0; i < panes.length; i++) {
+        const tr = panes[i].getHTMLElement();
+        if (tr) {
+          const prc = tr.getBoundingClientRect();
+          if (e.clientY >= prc.top && e.clientY <= prc.bottom) {
+            clickedPaneIdx = i;
+            break;
+          }
+        }
+      }
+    }
+
+    open(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('mousedown', e => {
+    if (menu.style.display === 'block' && !menu.contains(e.target)) close();
+  });
+  document.addEventListener('touchstart', e => {
+    if (menu.style.display === 'block' && !menu.contains(e.target)) close();
+  }, { passive:true });
+
+  menu.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (!a) return;
+    close();
+
+    if (a === 'invert-scale') {
+      try {
+        const ps = S.chart.priceScale('right', clickedPaneIdx);
+        const cur = ps.options().invertScale;
+        ps.applyOptions({ invertScale: !cur });
+        saveLayout();
+        toast('Invert scale: ' + (!cur ? 'ON' : 'OFF'));
+      } catch(err) {
+        console.warn('Invert scale failed:', err);
+      }
+    } else if (a === 'price') {
+      if (price == null) { toast('No price', 'e'); return; }
+      let s = price.toPrecision(6);
+      if (s.includes('.')) s = parseFloat(s).toString();
+      navigator.clipboard.writeText(s).then(() => toast('Copied: ' + s));
+    } else if (a === 'shot') copyShot();
+    else if (a === 'save') saveShot();
+  });
 }
 
 
@@ -3154,16 +3590,17 @@ function _ensureAutoSeries(){
   if(S._autoS) return true;
   if(!S.charts.main || !S.prices.length) return false;
   try{
-    S._autoS = S.charts.main.addAreaSeries({
-  lineColor:'rgba(59,130,246,0)',
-  topColor:'rgba(59,130,246,0)',
-  bottomColor:'rgba(59,130,246,0)',
+    // LWC v5 Native Area Series creation on Pane 0
+    S._autoS = S.charts.main.addSeries(LWC.AreaSeries, {
+      lineColor:'rgba(0,136,255,0)',
+      topColor:'rgba(0,136,255,0)',
+      bottomColor:'rgba(0,136,255,0)',
       lineWidth:2,
       priceFormat:{ type:'custom', formatter:fmtP, minMove:1e-8 },
       lastValueVisible:false,
       priceLineVisible:false,
       crosshairMarkerVisible:true
-    });
+    }, 0);
     S._autoS.setData(S.prices.map(p => ({ time:p.time, value:p.close })));
     return true;
   }catch(e){ S._autoS = null; return false; }
@@ -3445,20 +3882,38 @@ function scheduleAutoCheck(){
 
 
 function saveLayout(){
-try{
-const panels = {};
-S.order.forEach(t => {
-const p = S.panels[t];
-if(p) panels[t] = { height: p.el.clientHeight };
-});
-localStorage.setItem(LK, JSON.stringify({
-symbol:S.symbol, tf:S.tf, style:S.style, tz:S.tz,
-order:S.order, panels, vp:S.vp.en
-}));
-}catch(e){}
+  try {
+    const inverts = {};
+    if (S.chart) {
+      // Main chart invert
+      try { inverts['main'] = S.chart.priceScale('right', 0).options().invertScale; } catch(e){}
+      // Panel inverts
+      for (const [type, p] of S.activePanels.entries()) {
+        if (p.seriesList.length) {
+          try {
+            const idx = p.seriesList[0].getPane().paneIndex();
+            inverts[type] = S.chart.priceScale('right', idx).options().invertScale;
+          } catch(e){}
+        }
+      }
+    }
+    localStorage.setItem(LK, JSON.stringify({
+      symbol: S.symbol,
+      tf: S.tf,
+      style: S.style,
+      tz: S.tz,
+      order: S.order,
+      inverts: inverts,
+      vp: S.vp.en
+    }));
+  } catch(e){}
 }
+
 function loadLayout(){
-try{ const r = localStorage.getItem(LK); return r ? JSON.parse(r) : null; } catch(e){ return null; }
+  try {
+    const r = localStorage.getItem(LK);
+    return r ? JSON.parse(r) : null;
+  } catch(e){ return null; }
 }
 
 function saveSettings(){
@@ -3510,18 +3965,151 @@ window.addEventListener('keydown', (e) => {
 
 
 function bindUI(){
-const ci = $('#ci');
-const commit = ()=>{
-let v = ci.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-if(!v){ ci.value = S.symbol.replace('USDT',''); return; }
-if(!v.endsWith('USDT')) v += 'USDT';
-if(v === S.symbol){ ci.value = v.replace('USDT',''); return; }
-S.symbol = v;
-ci.value = v.replace('USDT','');
-reload();
-};
-ci.addEventListener('keypress', e => { if(e.key === 'Enter'){ e.preventDefault(); commit(); ci.blur(); } });
-ci.addEventListener('blur', commit);
+  const ci = $('#ci');
+  const dropdown = $('#search-dropdown');
+  let allTickers = [];
+  let activeIndex = -1;
+
+  // 1. Binance Futures բոլոր մետաղադրամները՝ դասավորված ըստ ամենամեծ ծավալի
+  async function loadTickers() {
+    if (allTickers.length > 0) return;
+    try {
+      const res = await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr');
+      const data = await res.json();
+      allTickers = data
+        .filter(t => t.symbol.endsWith('USDT') && parseFloat(t.quoteVolume) > 0)
+        .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume));
+    } catch (e) {}
+  }
+  loadTickers();
+  ci.addEventListener('focus', () => {
+    loadTickers();
+    if (ci.value.trim()) doSearch(ci.value.trim());
+  });
+
+  // 2. Սլաքներով նավիգացիա
+  function updateActive() {
+    const items = dropdown.querySelectorAll('.search-item[data-sym]');
+    items.forEach(el => el.classList.remove('active'));
+    if (items[activeIndex]) {
+      items[activeIndex].classList.add('active');
+      items[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // 3. Խելացի որոնում (B -> BTC, BNB, BCH...)
+  function doSearch(q) {
+    q = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    activeIndex = -1;
+    if (!q) { dropdown.classList.remove('open'); return; }
+    if (allTickers.length === 0) return;
+
+    // Սկզբում գտնում ենք այն մետաղադրամները, որոնք ՍԿՍՎՈՒՄ են այդ տառով (startsWith), ապա մնացածը
+    const starts = allTickers.filter(t => t.symbol.startsWith(q));
+    const incs   = allTickers.filter(t => !t.symbol.startsWith(q) && t.symbol.includes(q));
+    const matches = [...starts, ...incs].slice(0, 15);
+
+    if (!matches.length) {
+      dropdown.innerHTML = `<div class="search-item" style="color:var(--t3);justify-content:center;cursor:default;">No coins found</div>`;
+    } else {
+      dropdown.innerHTML = matches.map(m => {
+        const p = parseFloat(m.lastPrice);
+        const c = parseFloat(m.priceChangePercent);
+        const col = c >= 0 ? 'var(--up)' : 'var(--dn)';
+        return `
+          <div class="search-item" data-sym="${m.symbol}">
+            <div class="sym-name">${m.symbol.replace('USDT','')}<span>USDT</span></div>
+            <div style="display:flex;align-items:center;">
+              <span class="sym-price">$${p < 1 ? p.toFixed(5) : p.toFixed(2)}</span>
+              <span class="sym-chg" style="color:${col}">${c>=0?'+':''}${c.toFixed(2)}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    dropdown.classList.add('open');
+  }
+
+  ci.addEventListener('input', e => doSearch(e.target.value));
+
+  // 4. Ստեղնաշարի կոճակներ (Arrow Down, Arrow Up, Enter, Escape)
+  ci.addEventListener('keydown', e => {
+    const items = dropdown.querySelectorAll('.search-item[data-sym]');
+    if (dropdown.classList.contains('open') && items.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % items.length;
+        updateActive();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + items.length) % items.length;
+        updateActive();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeIndex >= 0 && items[activeIndex]) {
+          items[activeIndex].click();
+        } else if (items[0]) {
+          items[0].click();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        dropdown.classList.remove('open');
+        ci.blur();
+        return;
+      }
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      let v = ci.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if (v) {
+        if (!v.endsWith('USDT')) v += 'USDT';
+        if (v !== S.symbol) {
+          S.symbol = v;
+          ci.value = v.replace('USDT','');
+          dropdown.classList.remove('open');
+          reload();
+        }
+      }
+      ci.blur();
+    }
+  });
+
+  // 5. Քլիք մետաղադրամի վրա
+  dropdown.addEventListener('click', e => {
+    const item = e.target.closest('.search-item');
+    if (!item || !item.dataset.sym) return;
+    const sym = item.dataset.sym;
+    ci.value = sym.replace('USDT','');
+    dropdown.classList.remove('open');
+    if (sym !== S.symbol) {
+      S.symbol = sym;
+      reload();
+    }
+    ci.blur();
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#eng-search-box')) dropdown.classList.remove('open');
+  });
+
+  // 6. ★ GLOBAL TYPE-TO-SEARCH (Առանց տառի կրկնապատկման)
+  window.addEventListener('keydown', e => {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (/^[a-zA-Z0-9]$/.test(e.key)) {
+      e.preventDefault(); // ★ ԿԱՆԽՈՒՄ Է ՏԱՌԻ ԿՐԿՆԱՊԱՏԿՈՒՄԸ (double-typing)
+      ci.focus();
+      ci.value = e.key.toUpperCase();
+      doSearch(ci.value);
+    }
+  });
 
 $$('#tfs .tf').forEach(b => {
 b.addEventListener('click', ()=>{
@@ -3910,19 +4498,13 @@ document.title = S.symbol;
 
 await fetchInit();
 
-panelsToAdd.forEach(p => addPanel(p.t, { silent: true, height: p.h }));
+panelsToAdd.forEach(p => addPanel(p.t, { silent: true }));
 
 if(S._restoreVP && !S.vp.en) S.vp.en = true;
 const vpItem = document.querySelector('#mi [data-tool="vp"]');
 if(vpItem) vpItem.classList.toggle('on', S.vp.en);
 
 if(S.style && S.style !== 'candles') setTimeout(() => setStyle(S.style), 100);
-
-/* Final sync after everything is mounted */
-setTimeout(() => {
-syncAllPanelsToMain();
-S.vp.lastKey = '';
-}, 250);
 
 startWS();
 
@@ -4122,7 +4704,7 @@ async function applySnapPreset(opts = {}) {
 }
 
   return {
-    init: () => {
+    init: async () => {
         XH.init();
         buildMain();
         setupMeasure();
@@ -4130,6 +4712,7 @@ async function applySnapPreset(opts = {}) {
         setupCtx();
         bindUI();
         initVP();
+        loadSettings();
 
         /* ★ Force liq OFF */
         S.liqEnabled = false;
@@ -4142,7 +4725,28 @@ async function applySnapPreset(opts = {}) {
             if(cnt) cnt.textContent = '0';
         }
 
-        fetchInit();
+        $('#vt').value = S.thr.vol;
+        $('#lq').value = S.thr.liq;
+        $('#tg-tok').value = S.tg.token || '';
+        $('#tg-chat').value = S.tg.chat || '';
+
+        const L = loadLayout();
+        let panelsToAdd = ['oi', 'nl', 'ns', 'nd'];
+        if (L && Array.isArray(L.order) && L.order.length) {
+            panelsToAdd = L.order.filter(t => ['oi','oid','nl','ns','ndc','nd','bsd','pdelta','lsr','rsi'].includes(t));
+        }
+        if (L && L.symbol) {
+            S.symbol = L.symbol;
+            const ci = $('#ci');
+            if (ci) ci.value = S.symbol.replace('USDT','');
+        }
+        if (L && L.tf) {
+            S.tf = L.tf;
+            $$('#tfs .tf').forEach(b => b.classList.toggle('active', b.dataset.tf === S.tf));
+        }
+
+        await fetchInit();
+        panelsToAdd.forEach(type => addPanel(type, { silent: true }));
         startWS();
     },
 
