@@ -7702,6 +7702,13 @@ async function sendSessionPing() {
     }
 }
 
+function ensureCorePreloaded() {
+    if (_isPopout || window._corePreloaded) return;
+    window._corePreloaded = true;
+    preloadIframe('https://t1prime.com/watchlist');
+    preloadIframe('https://t1prime.com/screener');
+}
+
 function applySessionResponse(data, restoreLayout) {
     if (data.treasuryTron) _treasuryTron = data.treasuryTron;
 
@@ -7719,6 +7726,7 @@ function applySessionResponse(data, restoreLayout) {
         clearInterval(_tickTimer);
         hideWallOverlay();
         updateTopbarBadge();
+        ensureCorePreloaded();
         try {
             if (restoreLayout) restoreUserStateFromServer(data.userState);
             if (!wasPrime) renderGrid();
@@ -7734,6 +7742,7 @@ function applySessionResponse(data, restoreLayout) {
     if (data.phase === 'session') {
         hideWallOverlay();
         updateTopbarBadge();
+        ensureCorePreloaded();
         startSessionLoops();
         try {
             if (restoreLayout) restoreUserStateFromServer(data.userState);
@@ -7965,3 +7974,4 @@ try {
 
 </body>
 </html>
+ 
