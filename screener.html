@@ -467,7 +467,7 @@ body.is-dragging iframe { pointer-events: none !important; }
 /* ============================================================
    WIDGET INTERNAL STYLES (ported from original)
    ============================================================ */
-.card-title { display: flex; align-items: center; gap: 8px; padding: 14px 18px 10px; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.card-title { display: flex; align-items: center; gap: 8px; padding: 14px 96px 10px 18px; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .card-title i { color: var(--accent, var(--green)); font-size: 11px; }
 .card-title .badge { margin-left: auto; font-size: 9px; padding: 2px 8px; border-radius: 20px; background: rgba(255,255,255,0.05); color: var(--muted); letter-spacing: 0.5px; font-weight: 700; }
 
@@ -620,9 +620,28 @@ td.c-change, td.c-vol, td.c-fund { transition: color 0.4s ease; }
 .screener-sym .perp { font-size: 8px; color: var(--muted); background: rgba(255,255,255,0.05); padding: 1px 5px; border-radius: 3px; letter-spacing: 0.5px; font-weight: 700; }
 .chart-icon-btn { cursor: pointer; color: var(--muted); transition: color 0.15s, transform 0.15s; }
 .chart-icon-btn:hover { color: var(--ac); transform: scale(1.1); }
-.dex-links { display: flex; gap: 4px; flex-wrap: wrap; }
-.dex-links a { color: var(--muted); text-decoration: none; transition: 0.15s; font-size: 9px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; }
-.dex-links a:hover { color: var(--ac); border-color: var(--ac); background: rgba(0,255,213,0.1); }
+.exch-select {
+    background: rgba(0,0,0,0.45); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-mono); font-size: 9px;
+    font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 3px 20px 3px 7px; border-radius: 5px; cursor: pointer; outline: none;
+    appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 10px) 8px, calc(100% - 6px) 8px;
+    background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+    transition: var(--tr);
+}
+.exch-select:hover, .exch-select:focus { border-color: var(--ac); color: var(--ac); }
+.exch-select option { background: var(--bg2); color: var(--text); }
+.trade-btn, .mm-trade-btn {
+    padding: 3px 9px; font-size: 9px; font-weight: 800; letter-spacing: 0.8px;
+    font-family: var(--font-mono); text-transform: uppercase;
+    background: rgba(0,255,213,0.06); color: var(--ac);
+    border: 1px solid rgba(0,255,213,0.3); border-radius: 4px;
+    cursor: pointer; transition: var(--tr);
+}
+.trade-btn:hover, .mm-trade-btn:hover { background: var(--ac); color: #000; border-color: var(--ac); }
+.mm-trade-btn { padding: 2px 6px; font-size: 8px; }
 .sk { background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 100%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 4px; color: transparent !important; }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
@@ -1108,6 +1127,12 @@ td.c-change, td.c-vol, td.c-fund { transition: color 0.4s ease; }
   font-size: 10.5px;
   flex-wrap: wrap;
 }
+.mm-sig-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
 .mm-sig-sym {
   font-weight: 800;
   color: #fff;
@@ -1247,7 +1272,7 @@ console.log('[T1_BUS] sender ready', Object.keys(window.T1_BUS));
             </select>
 
             <button class="tb-btn tb-icon" id="refresh-now" title="Refresh now"><i class="fas fa-rotate-right"></i></button>
-         
+            <button class="tb-btn tb-icon" id="btn-library" title="Widget Library"><i class="fas fa-plus"></i></button>
             <button class="tb-btn tb-icon" id="btn-reset" title="Reset layout"><i class="fas fa-rotate-left"></i></button>
         </div>
     </header>
@@ -1639,6 +1664,37 @@ function selectCoinForEngine(symbol) {
     if (engineEl) engineEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+const EXCHANGES = {
+    hyperliquid: { name: 'Hyperliquid', url: b => `https://app.hyperliquid.xyz/trade/${b}` },
+    evedex:      { name: 'EveDex',      url: b => `https://app.evedex.finance/trade/${b}` },
+    binance:     { name: 'Binance',     url: b => `https://www.binance.com/en/futures/${b}USDT` },
+    bybit:       { name: 'Bybit',       url: b => `https://www.bybit.com/trade/usdt/${b}USDT` },
+    bingx:       { name: 'BingX',       url: b => `https://bingx.com/en/perpetual/${b}-USDT` },
+    okx:         { name: 'OKX',         url: b => `https://www.okx.com/trade-swap/${b.toLowerCase()}-usdt-swap` },
+    bitget:      { name: 'Bitget',      url: b => `https://www.bitget.com/futures/usdt/${b}USDT` },
+    mexc:        { name: 'MEXC',        url: b => `https://www.mexc.com/futures/${b}_USDT` },
+    gate:        { name: 'Gate.io',     url: b => `https://www.gate.io/futures/USDT/${b}_USDT` },
+    dydx:        { name: 'dYdX',        url: b => `https://trade.dydx.exchange/trade/${b}-USD` },
+};
+const EXCHANGE_CFG_KEY = 'bitdash_trade_exchange';
+function getSelectedExchange() {
+    try {
+        const k = localStorage.getItem(EXCHANGE_CFG_KEY);
+        if (k && EXCHANGES[k]) return k;
+    } catch(e) {}
+    return 'hyperliquid';
+}
+function setSelectedExchange(k) {
+    if (!EXCHANGES[k]) return;
+    try { localStorage.setItem(EXCHANGE_CFG_KEY, k); } catch(e) {}
+    toast(`Exchange: ${EXCHANGES[k].name}`);
+}
+function openTrade(base) {
+    const clean = String(base || '').toUpperCase().replace(/USDT$/, '');
+    const ex = EXCHANGES[getSelectedExchange()] || EXCHANGES.hyperliquid;
+    window.open(ex.url(clean), '_blank');
+}
+
 function createScreenerRow(t) {
     const tr = document.createElement('tr');
     tr.dataset.sym = t.symbol;
@@ -1654,10 +1710,7 @@ function createScreenerRow(t) {
 </div>
         </td>
         <td>
-            <div class="dex-links">
-                <a href="https://app.hyperliquid.xyz/trade/${t.base}" target="_blank">Hyperliquid</a>
-                <a href="https://app.evedex.finance/trade/${t.base}" target="_blank">EveDex</a>
-            </div>
+            <button class="trade-btn" onclick="event.stopPropagation(); openTrade('${t.base}')" title="Open on selected exchange">TRADE</button>
         </td>
         <td class="num c-price">$${fmtPrice(t.price)}</td>
         <td class="num c-change ${cls}" style="font-weight:700;">${fmtPct(t.change)}</td>
@@ -1723,10 +1776,10 @@ function attachLongPress(el, symbol) {
         if (isTouchOnly()) return;
         miniWidget.scheduleHide(120);
     });
-    /* Desktop click → CoinGlass */
+    /* Desktop click → Trading Engine Pro */
     el.addEventListener('click', () => {
         if (isTouchOnly()) return;
-        window.open(`https://www.coinglass.com/tv/Binance_${symbol}`, '_blank');
+        selectCoinForEngine(symbol);
     });
 
     /* ═══════════════ MOBILE · long-press only ═══════════════ */
@@ -1756,7 +1809,7 @@ function attachLongPress(el, symbol) {
         longPressed = false;
         e.preventDefault();                 // kill ghost-click
         if (!wasLong) {
-            window.open(`https://www.coinglass.com/tv/Binance_${symbol}`, '_blank');
+            selectCoinForEngine(symbol);
         }
     });
 
@@ -2038,7 +2091,11 @@ market_monitor: {
                             <tr>
                                 <th style="width:36px;">#</th>
                                 <th>Symbol</th>
-                                <th>TRADE ON (DEX / CEX)</th>
+                                <th>
+                                    <select class="exch-select" id="scr-exchange" title="Choose Exchange / Platform">
+                                        ${Object.entries(EXCHANGES).map(([k, v]) => `<option value="${k}" ${getSelectedExchange()===k?'selected':''}>${v.name}</option>`).join('')}
+                                    </select>
+                                </th>
                                 <th class="num">Price</th>
                                 <th class="num">24h %</th>
                                 <th style="text-align:center;">Trend</th>
@@ -2058,6 +2115,10 @@ market_monitor: {
                     state.screenerMode = btn.dataset.scr;
                     patchScreener();
                 });
+            });
+            const exSel = el.querySelector('#scr-exchange');
+            if (exSel) exSel.addEventListener('change', (e) => {
+                setSelectedExchange(e.target.value);
             });
             const search = el.querySelector('#scr-search');
             if (search) search.addEventListener('input', (e) => {
@@ -2185,16 +2246,15 @@ const SIZE_CATALOG = [
    ════════════════════════════════════════════════════════════ */
 function getDefaultLayout() {
     return [
-        { id: uid(), type: 'market_monitor', size: 'hero' },   // ← ՆՈՐ
-        { id: uid(), type: 'btc_hero',     size: '1x1'    },   // S
-        { id: uid(), type: 'fng',          size: '1x1'    },   // S
-        { id: uid(), type: 'mcap',         size: '1x1'    },   // S
-        { id: uid(), type: 'volume_kpi',   size: '1x1'    },   // S
-        { id: uid(), type: 'dominance',    size: '1x1'    },   // S
-        { id: uid(), type: 'liquidations', size: '1x2'    },   // T
-        { id: uid(), type: 'sectors',      size: '2x1'    },   // W
-        { id: uid(), type: 'screener',     size: '3x3'    },   // MAX
-        { id: uid(), type: 'engine',       size: 'screen' },   // SCR
+        { id: uid(), type: 'market_monitor', size: 'hero' },
+        { id: uid(), type: 'btc_hero',     size: '1x1'    },
+        { id: uid(), type: 'fng',          size: '1x1'    },
+        { id: uid(), type: 'mcap',         size: '1x1'    },
+        { id: uid(), type: 'volume_kpi',   size: '1x1'    },
+        { id: uid(), type: 'dominance',    size: '1x1'    },
+        { id: uid(), type: 'sectors',      size: '2x1'    },
+        { id: uid(), type: 'screener',     size: '3x3'    },
+        { id: uid(), type: 'engine',       size: 'screen' },
         { id: uid(), type: 'correlation',  size: 'full'   },
         { id: uid(), type: 'tv_others',    size: '1x1' }
     ];
@@ -2262,8 +2322,9 @@ function renderGrid() {
     const statusEl   = document.querySelector('.tb-status');
     const selectEl   = document.querySelector('.tb-select');
     const refreshBtn = document.querySelector('#refresh-now');
+    const libBtn     = document.querySelector('#btn-library');
     const resetBtn   = document.querySelector('#btn-reset');
-    const controls   = [statusEl, selectEl, refreshBtn, resetBtn].filter(Boolean);
+    const controls   = [statusEl, selectEl, refreshBtn, libBtn, resetBtn].filter(Boolean);
 
     /* ═════ STEP 2 · Park them in a hidden container so they survive ═════ */
     let park = document.getElementById('_refresh-park');
@@ -2938,6 +2999,7 @@ function initBTCSparklineWidget(w, el) {
     }, 120000);
 
     widgetCleanup[w.id] = () => {
+        clearInterval(refreshInterval);
         ro.disconnect();
         if (pulseAnimationFrameId)   cancelAnimationFrame(pulseAnimationFrameId);
         if (animationFrameId)        cancelAnimationFrame(animationFrameId);
@@ -3286,34 +3348,35 @@ const MM = (() => {
         enabled: true,
         pool: { mode: 'all' },
         pumpThr: 8, dumpThr: 8, windowMin: 30,
-        cooldownMs: 30 * 60 * 1000, scanMs: 7.5 * 60 * 1000,
+        cooldownMs: 30 * 60 * 1000, scanMs: 90 * 1000,
         lastScan: 0, lastSignalAt: {}, signals: [],
       },
       vol_spike: {
-    enabled: true,
-    pool: { mode: 'top', topN: 200 },
-    floor: 5, priceThr: 1, windowMin: 3,
-    cooldownMs: 20 * 60 * 1000, scanMs: 60 * 1000,
-    lastScan: 0, lastSignalAt: {}, signals: [],
-},
+        enabled: true,
+        pool: { mode: 'top', topN: 200 },
+        floor: 5, priceThr: 1, windowMin: 3,
+        cooldownMs: 20 * 60 * 1000, scanMs: 60 * 1000,
+        lastScan: 0, lastSignalAt: {}, signals: [],
+      },
       oi_raise: {
         enabled: true,
         pool: { mode: 'all' },
-        oiThr: 3, priceThr: 5, volFloor: 5, windowMin: 20,
-        cooldownMs: 20 * 60 * 1000, scanMs: 5 * 60 * 1000,
+        oiThr: 3, priceThr: 5, windowMin: 20,
+        cooldownMs: 20 * 60 * 1000, scanMs: 2 * 60 * 1000,
         lastScan: 0, lastSignalAt: {}, signals: [],
       },
       divergence: {
-    enabled: true,
-    pool: { mode: 'all' },
-    oiThr: 5, priceThr: 5, lookbackH: 12,          /* fixed 12h */
-    cooldownMs: 2 * 60 * 60 * 1000, scanMs: 60 * 60 * 1000,
-    lastScan: 0, lastSignalAt: {}, signals: [],
-},
+        enabled: true,
+        pool: { mode: 'all' },
+        oiThr: 5, priceThr: 5, lookbackH: 12,          /* fixed 12h */
+        cooldownMs: 2 * 60 * 60 * 1000, scanMs: 15 * 60 * 1000,
+        lastScan: 0, lastSignalAt: {}, signals: [],
+      },
       liquidations: {
         enabled: true,
         pool: { mode: 'excluding', topN: 25 },
-        minUsd: 20000, volFloor: 5,
+        minUsd: 20000, volPct: 0.01,
+        cooldownMs: 2 * 60 * 1000,
         lastSignalAt: {}, signals: [],
       },
     },
@@ -3324,9 +3387,13 @@ const MM = (() => {
   let WS = null;
   let TICK = null;
   let BOOTED = false;
+  let CFG_LOADED = false;
+  let RATE_LIMIT_UNTIL = 0;
 
   /* ── Config persistence ── */
   function loadCfg() {
+    if (CFG_LOADED) return;
+    CFG_LOADED = true;
     try {
       const raw = localStorage.getItem(MM_CFG_KEY); if (!raw) return;
       const c = JSON.parse(raw);
@@ -3337,8 +3404,8 @@ const MM = (() => {
           const src = c.cards[k], dst = S.cards[k];
           if (typeof src.enabled === 'boolean') dst.enabled = src.enabled;
           if (src.pool) dst.pool = { ...dst.pool, ...src.pool };
-          ['pumpThr','dumpThr','oiThr','priceThr','volFloor','minUsd','windowMin','floor','lookbackH']
-            .forEach(f => { if (src[f] != null) dst[f] = +src[f]; });
+          ['pumpThr','dumpThr','oiThr','priceThr','minUsd','windowMin','floor','lookbackH','volPct']
+            .forEach(f => { if (src[f] != null && isFinite(+src[f])) dst[f] = +src[f]; });
           if (src.lastSignalAt) dst.lastSignalAt = src.lastSignalAt;
         }
       }
@@ -3352,9 +3419,9 @@ const MM = (() => {
         out.cards[k] = {
           enabled: c.enabled, pool: c.pool,
           pumpThr: c.pumpThr, dumpThr: c.dumpThr,
-          oiThr: c.oiThr, priceThr: c.priceThr, volFloor: c.volFloor,
+          oiThr: c.oiThr, priceThr: c.priceThr,
           minUsd: c.minUsd, windowMin: c.windowMin, floor: c.floor,
-          lookbackH: c.lookbackH,
+          lookbackH: c.lookbackH, volPct: c.volPct,
           lastSignalAt: c.lastSignalAt,
         };
       }
@@ -3362,23 +3429,46 @@ const MM = (() => {
     } catch(e) {}
   }
 
-  /* ── Cache helper ── */
+  /* ── Cache helper (never caches HTTP 429 / error objects) ── */
   async function cached(key, url, ttlMs) {
     const now = Date.now();
+    if (now < RATE_LIMIT_UNTIL) return null;
     const hit = CACHE.get(key);
     if (hit && (now - hit.ts) < ttlMs) return hit.data;
     try {
-      const data = await fetch(url).then(r => r.json());
+      const res = await fetch(url);
+      if (res.status === 429 || res.status === 418) {
+        RATE_LIMIT_UNTIL = Date.now() + 30000;
+        console.warn('[MM] Binance rate limit (' + res.status + ') · pausing 30s');
+        setStatus('RATE LIMIT · 30s');
+        return null;
+      }
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data) && data && data.code) return null;
+      if (CACHE.size > 1200) {
+        const cutoff = now - 60 * 60 * 1000;
+        for (const [ck, cv] of CACHE) { if (cv.ts < cutoff) CACHE.delete(ck); }
+      }
       CACHE.set(key, { data, ts: now });
       return data;
     } catch(e) { return null; }
   }
 
-  /* ── Universe ── */
+  /* ── Universe (reuses Screener's state.tickers whenever fresh) ── */
   async function refreshUniverse() {
-    if (Date.now() - UNIVERSE.lastFetch < 55000) return;
+    if (Date.now() - UNIVERSE.lastFetch < 25000 && UNIVERSE.coins.length) return;
+    if (state.tickers && state.tickers.length && state.lastUpdateAt && (Date.now() - state.lastUpdateAt < 55000)) {
+      UNIVERSE.coins = state.tickers
+        .filter(t => t.volume >= 1_000_000)
+        .map(t => ({ sym: t.symbol, base: t.base, vol24h: t.volume, price: t.price }))
+        .sort((a, b) => b.vol24h - a.vol24h);
+      UNIVERSE.lastFetch = state.lastUpdateAt;
+      return;
+    }
     try {
       const data = await fetch(`${API.binance}/fapi/v1/ticker/24hr`).then(r => r.json());
+      if (!Array.isArray(data)) return;
       UNIVERSE.coins = data
         .filter(t => t.symbol.endsWith('USDT') && !t.symbol.includes('_'))
         .map(t => ({
@@ -3406,14 +3496,38 @@ const MM = (() => {
   const sgn = (v) => (v >= 0 ? '+' : '');
   const fmtUsd = (v) => v >= 1e6 ? `$${(v/1e6).toFixed(1)}m` : v >= 1e3 ? `$${(v/1e3).toFixed(0)}k` : `$${v.toFixed(0)}`;
 
-  /* ── Signal emission (via T1_BUS) ── */
+  /* ── Signal emission (T1_BUS -> Watchlist TG + Hub Signal Intel) ── */
+  function pushToHubSignalIntel(cardId, sig) {
+    try {
+      const cleanText = sig.caption
+        .replace(/<[^>]+>/g, '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean)
+        .join(' · ');
+      const side = (sig.type === 'dump' || sig.type === 'divergence' || sig.type === 'liq_long') ? 'DOWN' : 'UP';
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'SCREENER_4D_SIGNAL',
+          symbol: sig.base,
+          text: cleanText,
+          side,
+          ts: sig.ts,
+        }, '*');
+      } else {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem('t1prime_4d_signals') || '[]'); } catch(e) {}
+        list.unshift({ symbol: sig.base, text: cleanText, side, ts: sig.ts });
+        localStorage.setItem('t1prime_4d_signals', JSON.stringify(list.slice(0, 60)));
+      }
+    } catch(e) {}
+  }
+
   function emit(cardId, sig) {
     const cfg = S.cards[cardId];
-    if (cardId !== 'liquidations') {
-      const key = sig.sym + '_' + (sig.type || 'na');
-      if (Date.now() - (cfg.lastSignalAt[key] || 0) < cfg.cooldownMs) return;
-      cfg.lastSignalAt[key] = Date.now();
-    }
+    const key = sig.sym + '_' + (sig.type || 'na');
+    if (cfg.cooldownMs && (Date.now() - (cfg.lastSignalAt[key] || 0) < cfg.cooldownMs)) return;
+    cfg.lastSignalAt[key] = Date.now();
 
     sig.ts = Date.now();
     sig.base = sig.base || sig.sym.replace('USDT','');
@@ -3425,6 +3539,7 @@ const MM = (() => {
     if (cfg.signals.length > 50) cfg.signals.length = 50;
     saveCfg();
     renderCardFeed(cardId);
+    pushToHubSignalIntel(cardId, sig);
 
     // Send via T1_BUS (Watchlist does the TG snapshot)
     if (window.T1_BUS && S.alertsEnabled) {
@@ -3504,13 +3619,12 @@ const MM = (() => {
   async function scanPumpDump() {
     const c = S.cards.pump_dump; c.lastScan = Date.now();
     const pool = filterPool(c.pool);
-    const W = c.windowMin;
     const limit = 65;
-    const BATCH = 6;
+    const BATCH = 5;
     for (let i = 0; i < pool.length; i += BATCH) {
-      if (!S.alertsEnabled || !c.enabled) return;
+      if (!S.alertsEnabled || !c.enabled || Date.now() < RATE_LIMIT_UNTIL) return;
       await Promise.all(pool.slice(i, i + BATCH).map(coin => analyzePD(coin, c, limit)));
-      await new Promise(r => setTimeout(r, 130));
+      await new Promise(r => setTimeout(r, 140));
     }
   }
   async function analyzePD(coin, cfg, limit) {
@@ -3520,8 +3634,8 @@ const MM = (() => {
       `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1m&limit=${limit}`,
       55000
     );
-    if (!Array.isArray(kl) || kl.length < limit - 5) return;
     const W = cfg.windowMin;
+    if (!Array.isArray(kl) || kl.length <= W) return;
     const cur = parseFloat(kl[kl.length - 1][4]);
     const prev = parseFloat(kl[kl.length - 1 - W][4]);
     if (!prev || prev <= 0) return;
@@ -3536,13 +3650,12 @@ const MM = (() => {
   async function scanVolSpike() {
     const c = S.cards.vol_spike; c.lastScan = Date.now();
     const pool = filterPool(c.pool);
-    const W = c.windowMin;
     const limit = 65;
-    const BATCH = 6;
+    const BATCH = 5;
     for (let i = 0; i < pool.length; i += BATCH) {
-      if (!S.alertsEnabled || !c.enabled) return;
+      if (!S.alertsEnabled || !c.enabled || Date.now() < RATE_LIMIT_UNTIL) return;
       await Promise.all(pool.slice(i, i + BATCH).map(coin => analyzeVS(coin, c, limit)));
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 120));
     }
   }
   async function analyzeVS(coin, cfg, limit) {
@@ -3552,17 +3665,19 @@ const MM = (() => {
       `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1m&limit=${limit}`,
       55000
     );
-    if (!Array.isArray(kl) || kl.length < limit - 5) return;
     const W = cfg.windowMin;
-    const recent = kl.slice(-W).reduce((s,k) => s + parseFloat(k[7]), 0);
-    const prior  = kl.slice(-W*2, -W).reduce((s,k) => s + parseFloat(k[7]), 0);
-    if (prior <= 0) return;
-    const ratio = recent / prior;
+    if (!Array.isArray(kl) || kl.length < W * 2) return;
+    const lastOpen = parseInt(kl[kl.length - 1][0], 10);
+    const elapsedMin = Math.max(0.25, Math.min(1, (Date.now() - lastOpen) / 60000));
+    const recentRate = kl.slice(-W).reduce((s,k) => s + parseFloat(k[7]), 0) / ((W - 1) + elapsedMin);
+    const priorRate  = kl.slice(-W*2, -W).reduce((s,k) => s + parseFloat(k[7]), 0) / W;
+    if (priorRate <= 0) return;
+    const ratio = recentRate / priorRate;
     if (ratio < cfg.floor) return;
     const cur = parseFloat(kl[kl.length - 1][4]);
     const prev = parseFloat(kl[kl.length - 1 - W][4]);
     const chg = prev > 0 ? ((cur - prev) / prev) * 100 : 0;
-    if (chg < cfg.priceThr) return;   // must be ≥ +1% (user-set)
+    if (chg < cfg.priceThr) return;
     emit('vol_spike', { type: 'vol_spike', sym, base: coin.base, price: cur, chgPct: chg, volRatio: ratio, windowMin: W });
   }
 
@@ -3570,56 +3685,27 @@ const MM = (() => {
     const c = S.cards.oi_raise; c.lastScan = Date.now();
     const pool = filterPool(c.pool);
     const W = c.windowMin;
-    const BATCH = 6;
+    const BATCH = 5;
     for (let i = 0; i < pool.length; i += BATCH) {
-      if (!S.alertsEnabled || !c.enabled) return;
+      if (!S.alertsEnabled || !c.enabled || Date.now() < RATE_LIMIT_UNTIL) return;
       await Promise.all(pool.slice(i, i + BATCH).map(coin => analyzeOI(coin, c, W)));
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => setTimeout(r, 140));
     }
   }
   async function analyzeOI(coin, cfg, W) {
     const sym = coin.sym;
-    const [kl, oi] = await Promise.all([
-        cached(`kl_1m_${sym}_65`, `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1m&limit=65`, 55000),
-        cached(`oi_5m_${sym}_15`, `${API.binance}/futures/data/openInterestHist?symbol=${sym}&period=5m&limit=15`, 4 * 60 * 1000),
-    ]);
-    if (!Array.isArray(kl) || kl.length < 60) return;
-    if (!Array.isArray(oi) || oi.length < 5) return;
+    /* ── Pre-filter by 1m klines (reuses shared cache · 0 extra OI calls!) ── */
+    const kl = await cached(`kl_1m_${sym}_65`, `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1m&limit=65`, 55000);
+    if (!Array.isArray(kl) || kl.length < Math.max(W * 2, 41)) return;
 
-    /* ── 1. Basic thresholds (window W) ────────────────────────── */
     const cur  = parseFloat(kl[kl.length - 1][4]);
     const prev = parseFloat(kl[kl.length - 1 - W][4]);
     if (!prev || prev <= 0) return;
 
     const priceChg = ((cur - prev) / prev) * 100;
-    if (priceChg < cfg.priceThr) return;   /* MUST be ≥ +5% (or user-set) */
+    if (priceChg < cfg.priceThr) return;
 
-    const oiSamples = Math.max(1, Math.round(W / 5));   /* 20m / 5m = 4 */
-    const oiSlice   = oi.slice(-(oiSamples + 1));       /* 5 samples → 4 steps */
-    if (oiSlice.length < 2) return;
-
-    const oiNow  = parseFloat(oiSlice[oiSlice.length - 1].sumOpenInterestValue);
-    const oiPast = parseFloat(oiSlice[0].sumOpenInterestValue);
-    if (oiPast <= 0) return;
-
-    const oiChg = ((oiNow - oiPast) / oiPast) * 100;
-    if (oiChg < cfg.oiThr) return;         /* MUST be ≥ +3% (or user-set) */
-
-    /* ── 2. Smart Filter A · OI Smoothness ────────────────────────
-       ≥ 65% of 5m OI steps must be non-decreasing
-       (using 5m OI hist as proxy · Binance gives min 5m, not 1m)  */
-    let positiveSteps = 0, totalSteps = 0;
-    for (let i = 1; i < oiSlice.length; i++) {
-        const a = parseFloat(oiSlice[i - 1].sumOpenInterestValue);
-        const b = parseFloat(oiSlice[i].sumOpenInterestValue);
-        if (b >= a) positiveSteps++;
-        totalSteps++;
-    }
-    const smoothness = totalSteps > 0 ? positiveSteps / totalSteps : 0;
-    if (smoothness < 0.65) return;
-
-    /* ── 3. Smart Filter B · Momentum Acceleration ────────────────
-       Last-half ROC must be ≥ first-half ROC (FOMO check)         */
+    /* Momentum Acceleration (ROC_last >= ROC_first) */
     const halfW  = Math.round(W / 2);
     const pMid   = parseFloat(kl[kl.length - 1 - halfW][4]);
     if (!pMid || pMid <= 0) return;
@@ -3627,16 +3713,42 @@ const MM = (() => {
     const rocLast  = ((cur  - pMid) / pMid) * 100;
     if (rocLast < rocFirst) return;
 
-    /* ── 4. Smart Filter C · Volume Breakout ──────────────────────
-       avg last 5m volume per minute ≥ 1.5× avg prev 15m per minute */
+    /* Volume Breakout (last 5m avg >= 1.5x prev 15m avg) */
     const volLast5   = kl.slice(-5).reduce((s, k) => s + parseFloat(k[7]), 0) / 5;
     const volPrev15  = kl.slice(-20, -5).reduce((s, k) => s + parseFloat(k[7]), 0) / 15;
     if (volPrev15 <= 0) return;
     const volBreakout = volLast5 / volPrev15;
     if (volBreakout < 1.5) return;
 
-    /* ── 5. Candle Spike ratio — for ⚡ DISPLAY only, NOT a filter ─
-       (keeps old "Vol: 13x" look via bolts() helper)               */
+    /* Fetch OI ONLY for coins passing price + acceleration + volume! */
+    const oi = await cached(`oi_5m_${sym}_15`, `${API.binance}/futures/data/openInterestHist?symbol=${sym}&period=5m&limit=15`, 90 * 1000);
+    if (!Array.isArray(oi) || oi.length < 5) return;
+
+    const oiSamples = Math.max(1, Math.round(W / 5));
+    const oiSlice   = oi.slice(-(oiSamples + 1));
+    if (oiSlice.length < 2) return;
+
+    const oiNow  = parseFloat(oiSlice[oiSlice.length - 1].sumOpenInterestValue);
+    const oiPast = parseFloat(oiSlice[0].sumOpenInterestValue);
+    if (oiPast <= 0) return;
+
+    const oiChg = ((oiNow - oiPast) / oiPast) * 100;
+    if (oiChg < cfg.oiThr) return;
+
+    /* Smoothness + Anti-Spike (rejects single-candle jump) */
+    let positiveSteps = 0, totalSteps = 0, maxStepGain = 0;
+    for (let i = 1; i < oiSlice.length; i++) {
+        const a = parseFloat(oiSlice[i - 1].sumOpenInterestValue);
+        const b = parseFloat(oiSlice[i].sumOpenInterestValue);
+        if (b >= a) positiveSteps++;
+        if (b - a > maxStepGain) maxStepGain = b - a;
+        totalSteps++;
+    }
+    const smoothness = totalSteps > 0 ? positiveSteps / totalSteps : 0;
+    const totalGain  = oiNow - oiPast;
+    const spikeShare = totalGain > 0 ? maxStepGain / totalGain : 1;
+    if (smoothness < 0.65 || spikeShare > 0.60) return;
+
     const recentW = kl.slice(-W).reduce((s, k) => s + parseFloat(k[7]), 0);
     const priorW  = kl.slice(-W * 2, -W).reduce((s, k) => s + parseFloat(k[7]), 0);
     const volRatio = priorW > 0 ? recentW / priorW : 0;
@@ -3645,75 +3757,75 @@ const MM = (() => {
         type: 'oi_raise', sym, base: coin.base,
         price: cur,
         priceChg, oiChg, oiValue: oiNow,
-        volRatio,      /* used by bolts() in caption + UI ⚡ */
-        volBreakout,   /* for debugging / future display */
-        smoothness,    /* for debugging / future display */
+        volRatio,
+        volBreakout,
+        smoothness,
         windowMin: W,
     });
-}
+  }
 
   async function scanDivergence() {
     const c = S.cards.divergence; c.lastScan = Date.now();
     const pool = filterPool(c.pool);
-    const BATCH = 6;
+    const BATCH = 5;
     for (let i = 0; i < pool.length; i += BATCH) {
-      if (!S.alertsEnabled || !c.enabled) return;
+      if (!S.alertsEnabled || !c.enabled || Date.now() < RATE_LIMIT_UNTIL) return;
       await Promise.all(pool.slice(i, i + BATCH).map(coin => analyzeDV(coin, c)));
-      await new Promise(r => setTimeout(r, 200));
+      await new Promise(r => setTimeout(r, 160));
     }
   }
   async function analyzeDV(coin, cfg) {
     const sym = coin.sym;
-    const LB  = cfg.lookbackH || 12;   /* fixed 12h */
-    const limit = LB + 16;             /* 28 candles @1h · buffer */
+    const LB  = cfg.lookbackH || 12;
+    const limit = LB + 16;
 
-    const [kl, oi] = await Promise.all([
-        cached(`kl_1h_${sym}_${limit}`, `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1h&limit=${limit}`, 55 * 60 * 1000),
-        cached(`oi_1h_${sym}_${limit}`, `${API.binance}/futures/data/openInterestHist?symbol=${sym}&period=1h&limit=${limit}`, 55 * 60 * 1000),
-    ]);
+    /* Pre-filter by 1h klines FIRST (drops ~95% of openInterestHist calls) */
+    const kl = await cached(`kl_1h_${sym}_${limit}`, `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1h&limit=${limit}`, 10 * 60 * 1000);
     if (!Array.isArray(kl) || kl.length < LB + 2) return;
-    if (!Array.isArray(oi) || oi.length < LB + 2) return;
 
-    /* ── 1. Basic thresholds (fixed 12h) ───────────────────────── */
     const priceNow = parseFloat(kl[kl.length - 1][4]);
     const priceOld = parseFloat(kl[kl.length - 1 - LB][4]);
     if (!priceOld || priceOld <= 0 || priceNow <= 0) return;
 
     const priceChg = ((priceNow - priceOld) / priceOld) * 100;
-    if (priceChg > -cfg.priceThr) return;   /* MUST be ≤ -5% (user-set) */
+    if (priceChg > -cfg.priceThr) return;
+
+    const volArr = kl.map(k => parseFloat(k[7]));
+    const last3h = volArr.slice(-3).reduce((s, v) => s + v, 0) / 3;
+    const prev9h = volArr.slice(-12, -3).reduce((s, v) => s + v, 0) / 9;
+    if (prev9h <= 0 || last3h < prev9h * 0.8) return;
+
+    /* Fetch OI ONLY for coins that actually dropped >= priceThr% */
+    const oi = await cached(`oi_1h_${sym}_${limit}`, `${API.binance}/futures/data/openInterestHist?symbol=${sym}&period=1h&limit=${limit}`, 10 * 60 * 1000);
+    if (!Array.isArray(oi) || oi.length < LB + 2) return;
 
     const oiNow = parseFloat(oi[oi.length - 1].sumOpenInterestValue);
     const oiOld = parseFloat(oi[oi.length - 1 - LB].sumOpenInterestValue);
     if (!oiOld || oiOld <= 0 || oiNow <= 0) return;
 
     const oiChg = ((oiNow - oiOld) / oiOld) * 100;
-    if (oiChg < cfg.oiThr) return;          /* MUST be ≥ +5% (user-set) */
+    if (oiChg < cfg.oiThr) return;
 
-    /* ── 2. Smart Filter A · OI Smoothness ────────────────────────
-       ≥ 70% of hourly OI deltas must be non-decreasing            */
-    const oiSlice = oi.slice(-(LB + 1));    /* 13 samples → 12 steps */
-    let positive = 0, total = 0;
+    const oiSlice = oi.slice(-(LB + 1));
+    let positive = 0, total = 0, maxStepGain = 0;
     for (let i = 1; i < oiSlice.length; i++) {
         const a = parseFloat(oiSlice[i - 1].sumOpenInterestValue);
         const b = parseFloat(oiSlice[i].sumOpenInterestValue);
         if (b >= a) positive++;
+        if (b - a > maxStepGain) maxStepGain = b - a;
         total++;
     }
     const smoothness = total > 0 ? positive / total : 0;
-    if (smoothness < 0.70) return;
+    const totalGain = oiNow - oiOld;
+    const spikeShare = totalGain > 0 ? maxStepGain / totalGain : 1;
+    if (smoothness < 0.70 || spikeShare > 0.55) return;
 
-    /* ── 3. Smart Filter B · Progressive 3 blocks × 4h ────────────
-       OI_block3 > OI_block2 > OI_block1                            */
-    const blockSize = Math.floor(LB / 3);   /* 4h per block */
+    const blockSize = Math.floor(LB / 3);
     const b1End = oiSlice.length - blockSize * 2;
     const b2End = oiSlice.length - blockSize;
-
     const oiBlockAvg = (start, end) => {
         let s = 0, n = 0;
-        for (let i = start; i < end; i++) {
-            s += parseFloat(oiSlice[i].sumOpenInterestValue);
-            n++;
-        }
+        for (let i = start; i < end; i++) { s += parseFloat(oiSlice[i].sumOpenInterestValue); n++; }
         return n > 0 ? s / n : 0;
     };
     const b1 = oiBlockAvg(0, b1End);
@@ -3721,24 +3833,15 @@ const MM = (() => {
     const b3 = oiBlockAvg(b2End, oiSlice.length);
     if (!(b3 > b2 && b2 > b1)) return;
 
-    /* ── 4. Smart Filter C · Volume Confirmation ──────────────────
-       avg last 3h volume ≥ 0.8× avg prev 9h volume                */
-    const volArr = kl.map(k => parseFloat(k[7]));
-    const last3h = volArr.slice(-3).reduce((s, v) => s + v, 0) / 3;
-    const prev9h = volArr.slice(-12, -3).reduce((s, v) => s + v, 0) / 9;
-    if (prev9h <= 0) return;
-    if (last3h < prev9h * 0.8) return;
-
-    /* ── 5. Emit ────────────────────────────────────────────────── */
     emit('divergence', {
         type: 'divergence', sym, base: coin.base,
         price: priceNow,
         priceChg, oiChg, oiValue: oiNow,
-        spanHours: LB,          /* fixed 12 · used in caption */
-        smoothness,             /* for debugging */
+        spanHours: LB,
+        smoothness,
         windowMin: LB * 60,
     });
-}
+  }
 
   /* ── Liq WS ── */
   function startLiqWS() {
@@ -3760,16 +3863,23 @@ const MM = (() => {
             const usd = parseFloat(o.q) * parseFloat(o.p);
             if (usd < c.minUsd) return;
             const sym = o.s;
+            let ratio = 1;
             const kl = await cached(
               `kl_1m_${sym}_20`,
               `${API.binance}/fapi/v1/klines?symbol=${sym}&interval=1m&limit=20`,
-              55000
+              20000
             );
-            if (!Array.isArray(kl) || kl.length < 6) return;
-            const recent = kl.slice(-3).reduce((s,k) => s + parseFloat(k[7]), 0);
-            const prior = kl.slice(-6, -3).reduce((s,k) => s + parseFloat(k[7]), 0);
-            const ratio = prior > 0 ? recent / prior : 0;
-            if (ratio < c.volFloor) return;
+            if (Array.isArray(kl) && kl.length >= 6) {
+              const lastOpen = parseInt(kl[kl.length - 1][0], 10);
+              const elapsedMin = Math.max(0.25, Math.min(1, (Date.now() - lastOpen) / 60000));
+              const recentRate = kl.slice(-3).reduce((s,k) => s + parseFloat(k[7]), 0) / (2 + elapsedMin);
+              const priorRate  = kl.slice(-6, -3).reduce((s,k) => s + parseFloat(k[7]), 0) / 3;
+              ratio = priorRate > 0 ? recentRate / priorRate : 1;
+              const spikePct = (ratio - 1) * 100;
+              if (c.volPct > 0 && spikePct < c.volPct) return;
+            } else if (c.volPct > 0) {
+              return;
+            }
             const isLong = o.S === 'SELL';
             emit('liquidations', {
               type: isLong ? 'liq_long' : 'liq_short',
@@ -3786,20 +3896,27 @@ const MM = (() => {
     connect();
   }
 
-  /* ── Scan wave (30s tick) ── */
+  /* ── Scan wave (sequential to prevent Binance 429 burst) ── */
+  let _waveBusy = false;
   async function tickWave() {
-    if (!S.alertsEnabled) return;
-    await refreshUniverse();
-    const now = Date.now();
-    const tasks = [];
-    if (S.cards.pump_dump.enabled    && now - S.cards.pump_dump.lastScan    >= S.cards.pump_dump.scanMs)    tasks.push(scanPumpDump());
-    if (S.cards.vol_spike.enabled    && now - S.cards.vol_spike.lastScan    >= S.cards.vol_spike.scanMs)    tasks.push(scanVolSpike());
-    if (S.cards.oi_raise.enabled     && now - S.cards.oi_raise.lastScan     >= S.cards.oi_raise.scanMs)     tasks.push(scanOiRaise());
-    if (S.cards.divergence.enabled   && now - S.cards.divergence.lastScan   >= S.cards.divergence.scanMs)   tasks.push(scanDivergence());
-    if (tasks.length) {
-      setStatus(`SCANNING · ${tasks.length} cards`);
-      await Promise.allSettled(tasks);
-      setStatus('LIVE');
+    if (!S.alertsEnabled || _waveBusy || Date.now() < RATE_LIMIT_UNTIL) return;
+    _waveBusy = true;
+    try {
+      await refreshUniverse();
+      const now = Date.now();
+      const queue = [];
+      if (S.cards.vol_spike.enabled  && now - S.cards.vol_spike.lastScan  >= S.cards.vol_spike.scanMs)  queue.push(['VOL',  scanVolSpike]);
+      if (S.cards.pump_dump.enabled  && now - S.cards.pump_dump.lastScan  >= S.cards.pump_dump.scanMs)  queue.push(['PD',   scanPumpDump]);
+      if (S.cards.oi_raise.enabled   && now - S.cards.oi_raise.lastScan   >= S.cards.oi_raise.scanMs)   queue.push(['OI',   scanOiRaise]);
+      if (S.cards.divergence.enabled && now - S.cards.divergence.lastScan >= S.cards.divergence.scanMs) queue.push(['DIV',  scanDivergence]);
+      for (const [tag, fn] of queue) {
+        if (!S.alertsEnabled || Date.now() < RATE_LIMIT_UNTIL) break;
+        setStatus(`SCANNING · ${tag}`);
+        try { await fn(); } catch(e) {}
+      }
+      if (Date.now() >= RATE_LIMIT_UNTIL) setStatus('LIVE');
+    } finally {
+      _waveBusy = false;
     }
   }
   function setStatus(txt) {
@@ -3814,16 +3931,17 @@ const MM = (() => {
         `<input type="number" class="mm-in-num" data-in="pump_dump" data-f="pumpThr" value="${S.cards.pump_dump.pumpThr}" min="1" max="100" title="Pump %">
          <input type="number" class="mm-in-num" data-in="pump_dump" data-f="dumpThr" value="${S.cards.pump_dump.dumpThr}" min="1" max="100" title="Dump %">`),
       renderCardShell('vol_spike',    'fa-bolt',                'VOL SPIKE',
-    `<span style="font-size:8.5px;color:var(--muted);letter-spacing:.5px;">min 5×</span>
-     <input type="number" class="mm-in-num" data-in="vol_spike" data-f="priceThr" value="${S.cards.vol_spike.priceThr}" min="0" max="100" step="0.5" title="Min price %">`),
+        `<span style="font-size:8.5px;color:var(--muted);letter-spacing:.5px;">min 5×</span>
+         <input type="number" class="mm-in-num" data-in="vol_spike" data-f="priceThr" value="${S.cards.vol_spike.priceThr}" min="0" max="100" step="0.5" title="Min price %">`),
       renderCardShell('oi_raise',     'fa-arrow-up-right-dots', 'OI RAISE',
-    `<input type="number" class="mm-in-num" data-in="oi_raise" data-f="oiThr" value="${S.cards.oi_raise.oiThr}" min="1" max="100" step="0.5" title="OI % ≥">
-     <input type="number" class="mm-in-num" data-in="oi_raise" data-f="priceThr" value="${S.cards.oi_raise.priceThr}" min="0" max="100" step="0.5" title="Price % ≥">`),
+        `<input type="number" class="mm-in-num" data-in="oi_raise" data-f="oiThr" value="${S.cards.oi_raise.oiThr}" min="0.5" max="100" step="0.5" title="OI % ≥">
+         <input type="number" class="mm-in-num" data-in="oi_raise" data-f="priceThr" value="${S.cards.oi_raise.priceThr}" min="0" max="100" step="0.5" title="Price % ≥">`),
       renderCardShell('divergence',   'fa-code-branch',         'DIVERGENCE',
-        `<input type="number" class="mm-in-num" data-in="divergence" data-f="oiThr" value="${S.cards.divergence.oiThr}" min="1" max="50" step="0.5" title="OI %">
-         <input type="number" class="mm-in-num" data-in="divergence" data-f="priceThr" value="${S.cards.divergence.priceThr}" min="1" max="50" step="0.5" title="Price %">`),
+        `<input type="number" class="mm-in-num" data-in="divergence" data-f="oiThr" value="${S.cards.divergence.oiThr}" min="0.5" max="50" step="0.5" title="OI %">
+         <input type="number" class="mm-in-num" data-in="divergence" data-f="priceThr" value="${S.cards.divergence.priceThr}" min="0.5" max="50" step="0.5" title="Price %">`),
       renderCardShell('liquidations', 'fa-water',               'LIQUIDATIONS',
-        `<input type="number" class="mm-in-num" data-in="liquidations" data-f="minUsd" value="${S.cards.liquidations.minUsd}" min="1000" step="1000" title="Min USD">`),
+        `<input type="number" class="mm-in-num" data-in="liquidations" data-f="minUsd" value="${S.cards.liquidations.minUsd}" min="1000" step="1000" title="Min USD">
+         <input type="number" class="mm-in-num" data-in="liquidations" data-f="volPct" value="${S.cards.liquidations.volPct}" min="0" max="1000" step="0.01" title="Vol Spike % (0 = off)">`),
     ].join('');
 
     return `
@@ -3891,6 +4009,11 @@ const MM = (() => {
     return opts.map(([v,l]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${l}</option>`).join('');
   }
 
+  function fmtAgo(ts) {
+    const ago = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    return ago < 60 ? `${ago}s` : ago < 3600 ? `${Math.round(ago/60)}m` : `${Math.round(ago/3600)}h`;
+  }
+
   function renderCardFeed(cardId) {
     const feed = document.getElementById(`mm-feed-${cardId}`);
     if (!feed) return;
@@ -3900,18 +4023,31 @@ const MM = (() => {
       return;
     }
     feed.innerHTML = sigs.map(s => sigHTML(cardId, s)).join('');
-    // Update total badge
+    feed.querySelectorAll('.clickable-ticker').forEach(el => {
+      attachLongPress(el, el.dataset.symbol);
+    });
     const total = Object.values(S.cards).reduce((a,c) => a + c.signals.length, 0);
     const badge = document.getElementById('mm-count');
     if (badge) badge.textContent = total;
   }
 
+  function refreshFeedTimes() {
+    for (const id of Object.keys(S.cards)) {
+      const feed = document.getElementById(`mm-feed-${id}`);
+      if (!feed) continue;
+      const sigs = S.cards[id].signals;
+      if (!sigs.length) continue;
+      const timeEls = feed.querySelectorAll('.mm-sig-time');
+      timeEls.forEach((el, idx) => {
+        if (sigs[idx]) el.textContent = fmtAgo(sigs[idx].ts);
+      });
+    }
+  }
+
   function sigHTML(cardId, s) {
-    const ago = Math.round((Date.now() - s.ts) / 1000);
-    const agoStr = ago < 60 ? `${ago}s` : ago < 3600 ? `${Math.round(ago/60)}m` : `${Math.round(ago/3600)}h`;
+    const agoStr = fmtAgo(s.ts);
     const icon = s.icon;
     const base = s.base;
-    const link = `https://www.coinglass.com/tv/Binance_${base}USDT`;
 
     let tag = '', label = '', lines = '';
 
@@ -3944,23 +4080,26 @@ const MM = (() => {
     }
 
     return `
-      <div class="mm-sig" data-sym="${s.sym}" onclick="window.open('${link}','_blank')">
+      <div class="mm-sig" data-sym="${s.sym}">
         <div class="mm-sig-icon">${icon}</div>
         <div class="mm-sig-body">
           <div class="mm-sig-line1">
-            <a class="mm-sig-sym" href="${link}" target="_blank" onclick="event.stopPropagation()">${base}</a>
+            <span class="clickable-ticker mm-sig-sym" data-symbol="${s.sym}">${base}</span>
+            <i class="fas fa-chart-line chart-icon-btn" onclick="event.stopPropagation(); selectCoinForEngine('${s.sym}')" title="Open in Engine"></i>
             ${tag ? `<span class="mm-sig-tag">${tag}</span>` : ''}
             <span class="mm-sig-label">${label}</span>
           </div>
           <div class="mm-sig-line2">${lines}</div>
         </div>
-        <div class="mm-sig-time">${agoStr}</div>
+        <div class="mm-sig-actions">
+          <button class="mm-trade-btn" onclick="event.stopPropagation(); openTrade('${base}')" title="Trade on selected exchange">TRADE</button>
+          <div class="mm-sig-time">${agoStr}</div>
+        </div>
       </div>`;
   }
 
   /* ── Init (wire up events + start scanning) ── */
   function init(w, el) {
-    // Wire master switch
     const master = el.querySelector('#mm-master');
     if (master) {
       master.addEventListener('change', () => {
@@ -3972,7 +4111,6 @@ const MM = (() => {
       });
     }
 
-    // Wire per-card toggles
     el.querySelectorAll('[data-toggle]').forEach(inp => {
       inp.addEventListener('change', () => {
         const id = inp.dataset.toggle;
@@ -3983,19 +4121,18 @@ const MM = (() => {
       });
     });
 
-    // Wire threshold inputs
     el.querySelectorAll('.mm-in-num').forEach(inp => {
       inp.addEventListener('change', () => {
         const id = inp.dataset.in;
         const f = inp.dataset.f;
         const v = parseFloat(inp.value);
-        if (isFinite(v) && v > 0) S.cards[id][f] = v;
+        const allowZero = (f === 'volPct' || f === 'priceThr');
+        if (isFinite(v) && (allowZero ? v >= 0 : v > 0)) S.cards[id][f] = v;
         else inp.value = S.cards[id][f];
         saveCfg();
       });
     });
 
-    // Wire pool selectors
     el.querySelectorAll('.mm-pool-sel').forEach(sel => {
       sel.addEventListener('change', () => {
         const id = sel.dataset.pool;
@@ -4004,10 +4141,9 @@ const MM = (() => {
       });
     });
 
-    // Render existing feeds (from previous session)
     for (const id of Object.keys(S.cards)) renderCardFeed(id);
+    setStatus(S.alertsEnabled ? 'LIVE' : 'PAUSED');
 
-    // Start scanner (once per page)
     if (!BOOTED) startAll();
   }
 
@@ -4016,25 +4152,17 @@ const MM = (() => {
     BOOTED = true;
     loadCfg();
     startLiqWS();
-    // Initial scan after universe is fetched
     setTimeout(async () => {
       await refreshUniverse();
       tickWave();
     }, 3000);
-    // 30s tick
     TICK = setInterval(tickWave, 30_000);
-    // 15s feed "ago" refresh
-    setInterval(() => {
-      for (const id of Object.keys(S.cards)) {
-        const feed = document.getElementById(`mm-feed-${id}`);
-        if (feed && feed.children.length) renderCardFeed(id);
-      }
-    }, 15000);
-    setStatus('LIVE');
+    setInterval(refreshFeedTimes, 15000);
+    setStatus(S.alertsEnabled ? 'LIVE' : 'PAUSED');
     console.log('[MM] started · 5 cards active');
   }
 
-  return { render, init, startAll, _S: S };
+  return { render, init, startAll, loadCfg, _S: S };
 })();
 
 /* ════════════════════════════════════════════════════════════
@@ -4266,6 +4394,7 @@ const miniWidget = (() => {
     console.log('%c v1.0 ', 'background:linear-gradient(90deg,#00ffd5,#0099ff);color:#000;padding:5px 12px;border-radius:5px;font-weight:900;letter-spacing:2px;');
        
 
+    MM.loadCfg();
     const loaded = loadState();
     if (!loaded || !state.widgets.length) {
         /* Առաջին անգամ → default layout */
